@@ -73,8 +73,10 @@ receives the completed normalized stroke. State is exposed as immutable
 ./gradlew bundleRelease
 ```
 
-Minimum SDK is 26 (required by the adaptive launcher icons). Compile/target SDK
-is 37.
+Minimum SDK is 26 (required by the adaptive launcher icons). Compile SDK is
+37.1 (minor API level 1, required by Compose 1.13) and target SDK is 37.
+Toolchain: Gradle 9.9.4, Android Gradle Plugin 9.5.3, Kotlin 2.5.0 and
+Compose BOM 2026.12.00.
 
 ## Next steps (rankings)
 
