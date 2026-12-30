@@ -22,7 +22,7 @@ Revisar siempre con la versión más reciente del formulario de Google Play.
 
 ## Eliminación de cuenta
 - In-app: Perfil → Eliminar cuenta y datos.
-- Web: https://josemanuelluque.github.io/CircleRush/delete-account.html
+- Web: https://pibardoslabs.github.io/PibardosLabsWebsite/circlerush/delete-account.html
 
 ## Permisos Android declarados
 - `android.permission.INTERNET` (conexión con Supabase y anuncios; el SDK de AdMob añade los permisos estándar de red/AD_ID).

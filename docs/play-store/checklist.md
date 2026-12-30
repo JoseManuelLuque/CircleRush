@@ -6,9 +6,9 @@
 - [ ] Configurar el mensaje de consentimiento UMP en AdMob (UE/Reino Unido) y probar con un dispositivo de prueba.
 - [ ] Activar GitHub Pages en el repo de CircleRush: Settings → Pages → Source `Deploy from a branch`, branch `main`, folder `/docs`.
 - [ ] Comprobar que cargan:
-  - https://josemanuelluque.github.io/CircleRush/privacy-policy.html
-  - https://josemanuelluque.github.io/CircleRush/terms.html
-  - https://josemanuelluque.github.io/CircleRush/delete-account.html
+  - https://pibardoslabs.github.io/PibardosLabsWebsite/circlerush/privacy-policy.html
+  - https://pibardoslabs.github.io/PibardosLabsWebsite/circlerush/terms.html
+  - https://pibardoslabs.github.io/PibardosLabsWebsite/circlerush/delete-account.html
 - [ ] Guardar una copia de seguridad de `C:\Users\josem\keystores\circlerush-release.jks` y de `keystore.properties` en un lugar seguro. **Sin ellos no se podrán publicar actualizaciones.**
 - [ ] Verificar que `keystore.properties` y `*.jks` no aparecen en `git status`.
 

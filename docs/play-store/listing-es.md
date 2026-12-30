@@ -47,9 +47,9 @@ Sí, la app contiene anuncios (un único banner de AdMob).
 No requiere credenciales: al abrir la app se crea automáticamente un jugador anónimo. El revisor puede acceder a Jugar, Ranking y Perfil sin iniciar sesión.
 
 ## Enlaces legales (activar GitHub Pages en main /docs)
-- Privacidad: https://josemanuelluque.github.io/CircleRush/privacy-policy.html
-- Términos: https://josemanuelluque.github.io/CircleRush/terms.html
-- Eliminar cuenta: https://josemanuelluque.github.io/CircleRush/delete-account.html
+- Privacidad: https://pibardoslabs.github.io/PibardosLabsWebsite/circlerush/privacy-policy.html
+- Términos: https://pibardoslabs.github.io/PibardosLabsWebsite/circlerush/terms.html
+- Eliminar cuenta: https://pibardoslabs.github.io/PibardosLabsWebsite/circlerush/delete-account.html
 
 ## Correo de contacto
 pibardoslabs@gmail.com

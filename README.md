@@ -46,7 +46,7 @@ incomplete, open, multiple loops or unstable strokes.
 
 ## Brand
 
-CircleRush follows the [Pibardos Labs identity](https://josemanuelluque.github.io/PibardosLabsWebsite/marca.html):
+CircleRush follows the [Pibardos Labs identity](https://pibardoslabs.github.io/PibardosLabsWebsite/marca.html):
 
 - **Orange Pibardos** `#E85D04`, bright `#FF7A1A`, soft `#FFC38A`, deep `#B8410A`, amber `#FFD166`.
 - **Ink** `#0B0C10`, surfaces `#141821` / `#1B202B`, cream `#F3EFE4`, muted `#A9AEB8`.
