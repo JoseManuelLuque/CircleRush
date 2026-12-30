@@ -126,7 +126,12 @@ class CircleAnalyzer(
             closureErrorRatio = closureErrorRatio,
             coverageTurns = coverageTurns,
             roundness = aspectRatio,
-            smoothness = smoothnessScore
+            smoothness = smoothnessScore,
+            radialScore = radialScore,
+            closureScore = closureScore,
+            coverageScore = coverageScore,
+            roundnessScore = roundnessScore,
+            smoothnessScore = smoothnessScore
         )
 
         if (radialErrorRatio > config.maxRadialErrorRatio || aspectRatio < config.minRoundness) {

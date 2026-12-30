@@ -1,6 +1,10 @@
 <resources>
     <string name="app_name">CircleRush</string>
     <string name="game_title">CircleRush</string>
+    <string name="game_title_circle">Circle</string>
+    <string name="game_title_rush">Rush</string>
+    <string name="brand_name">Pibardos Labs.</string>
+    <string name="brand_badge">LAB / 01</string>
     <string name="game_hint">Draw one clean circle and get a score.</string>
     <string name="draw_a_circle_hint">Draw a closed circle in one stroke.</string>
     <string name="current_score">Last score</string>
@@ -8,6 +12,10 @@
     <string name="try_again">Try again</string>
     <string name="new_personal_best">New personal best!</string>
     <string name="empty_score">—</string>
+    <string name="metric_trace">Stroke</string>
+    <string name="metric_closure">Closure</string>
+    <string name="metric_shape">Shape</string>
+    <string name="drawing_area_description">Drawing area. Draw a single closed circle with one finger.</string>
 
     <string name="feedback_perfect">Perfect circle!</string>
     <string name="feedback_excellent">Excellent!</string>

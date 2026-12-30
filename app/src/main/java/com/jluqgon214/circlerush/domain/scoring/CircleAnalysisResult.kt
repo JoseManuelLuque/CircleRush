@@ -8,7 +8,12 @@ data class CircleAnalysisMetrics(
     val closureErrorRatio: Double,
     val coverageTurns: Double,
     val roundness: Double,
-    val smoothness: Double
+    val smoothness: Double,
+    val radialScore: Double = 0.0,
+    val closureScore: Double = 0.0,
+    val coverageScore: Double = 0.0,
+    val roundnessScore: Double = 0.0,
+    val smoothnessScore: Double = 0.0
 )
 
 data class CircleAnalysisResult(

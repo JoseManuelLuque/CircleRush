@@ -1,6 +1,10 @@
 <resources>
     <string name="app_name">CircleRush</string>
     <string name="game_title">CircleRush</string>
+    <string name="game_title_circle">Circle</string>
+    <string name="game_title_rush">Rush</string>
+    <string name="brand_name">Pibardos Labs.</string>
+    <string name="brand_badge">LAB / 01</string>
     <string name="game_hint">Dibuja un círculo limpio y consigue tu puntuación.</string>
     <string name="draw_a_circle_hint">Dibuja un círculo cerrado de un solo trazo.</string>
     <string name="current_score">Última puntuación</string>
@@ -8,6 +12,10 @@
     <string name="try_again">Reintentar</string>
     <string name="new_personal_best">¡Nuevo récord personal!</string>
     <string name="empty_score">—</string>
+    <string name="metric_trace">Trazo</string>
+    <string name="metric_closure">Cierre</string>
+    <string name="metric_shape">Forma</string>
+    <string name="drawing_area_description">Área de dibujo. Dibuja un círculo cerrado con un dedo.</string>
 
     <string name="feedback_perfect">¡Círculo perfecto!</string>
     <string name="feedback_excellent">¡Excelente!</string>

@@ -3,14 +3,15 @@ package com.jluqgon214.circlerush.ui.game
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PointF
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import com.jluqgon214.circlerush.R
 import com.jluqgon214.circlerush.domain.model.DrawingPoint
-import kotlin.math.hypot
 import kotlin.math.min
 
 /**
@@ -31,21 +32,39 @@ class CircleDrawingView @JvmOverloads constructor(
 
     private val path = Path()
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(229, 231, 235)
+        color = Color.rgb(255, 122, 26)
         style = Paint.Style.STROKE
-        strokeWidth = 8f
+        strokeWidth = 9f
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+    private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(70, 232, 93, 4)
+        style = Paint.Style.STROKE
+        strokeWidth = 22f
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
     }
     private val guidePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(42, 52, 68)
+        color = Color.argb(70, 243, 239, 228)
         style = Paint.Style.STROKE
-        strokeWidth = 2f
+        strokeWidth = 3.2f
+        strokeCap = Paint.Cap.ROUND
+        pathEffect = DashPathEffect(floatArrayOf(2.4f, 11.5f), 0f)
+    }
+    private val crosshairPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(24, 243, 239, 228)
+        style = Paint.Style.STROKE
+        strokeWidth = 1.5f
     }
     private val points = mutableListOf<PointF>()
     private var listener: OnDrawingCompleteListener? = null
     private var activePointerId = MotionEvent.INVALID_POINTER_ID
     private var drawing = false
+
+    init {
+        contentDescription = context.getString(R.string.drawing_area_description)
+    }
 
     fun setOnDrawingCompleteListener(listener: OnDrawingCompleteListener?) {
         this.listener = listener
@@ -63,12 +82,14 @@ class CircleDrawingView @JvmOverloads constructor(
         super.onDraw(canvas)
         val centerX = width / 2f
         val centerY = height / 2f
-        val radius = min(width, height) / 3f
+        val radius = min(width, height) * 0.34f
+
+        canvas.drawLine(0f, centerY, width.toFloat(), centerY, crosshairPaint)
+        canvas.drawLine(centerX, 0f, centerX, height.toFloat(), crosshairPaint)
         canvas.drawCircle(centerX, centerY, radius, guidePaint)
-        canvas.drawLine(0f, centerY, width.toFloat(), centerY, guidePaint)
-        canvas.drawLine(centerX, 0f, centerX, height.toFloat(), guidePaint)
 
         if (points.size > 1) {
+            canvas.drawPath(path, glowPaint)
             canvas.drawPath(path, strokePaint)
         }
     }

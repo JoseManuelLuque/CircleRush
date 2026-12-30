@@ -21,6 +21,12 @@ class CircleAnalyzerTest {
 
         assertTrue(result.isValid)
         assertEquals(100.0, result.score, 0.01)
+        val metrics = result.metrics!!
+        assertEquals(1.0, metrics.radialScore, 0.001)
+        assertEquals(1.0, metrics.closureScore, 0.001)
+        assertEquals(1.0, metrics.coverageScore, 0.001)
+        assertEquals(1.0, metrics.roundnessScore, 0.001)
+        assertEquals(1.0, metrics.smoothnessScore, 0.001)
     }
 
     @Test

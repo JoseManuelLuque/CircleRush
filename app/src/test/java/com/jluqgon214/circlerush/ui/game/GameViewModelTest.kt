@@ -38,6 +38,7 @@ class GameViewModelTest {
         assertEquals(100.0, state.score!!, 0.01)
         assertEquals(100.0, state.bestScore, 0.01)
         assertTrue(state.isNewBest)
+        assertTrue(state.metrics != null)
         assertEquals(100.0, repository.storedBest, 0.01)
         assertEquals(1, repository.saveCount)
     }
@@ -90,6 +91,7 @@ class GameViewModelTest {
         val state = viewModel.uiState.value
         assertNull(state.score)
         assertNull(state.error)
+        assertNull(state.metrics)
         assertFalse(state.isNewBest)
         assertEquals(100.0, state.bestScore, 0.01)
     }

@@ -8,4 +8,6 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="ic_launcher_background">#FF000000</color>
+    <color name="pibardos_ink">#FF0B0C10</color>
+    <color name="pibardos_orange">#FFE85D04</color>
 </resources>

@@ -35,6 +35,17 @@ incomplete, open, multiple loops or unstable strokes.
 > debugging/analytics. A future backend leaderboard must re-run the same
 > algorithm server-side and never trust a client-provided score.
 
+## Brand
+
+CircleRush follows the [Pibardos Labs identity](https://josemanuelluque.github.io/PibardosLabsWebsite/marca.html):
+
+- **Orange Pibardos** `#E85D04`, bright `#FF7A1A`, soft `#FFC38A`, deep `#B8410A`, amber `#FFD166`.
+- **Ink** `#0B0C10`, surfaces `#141821` / `#1B202B`, cream `#F3EFE4`, muted `#A9AEB8`.
+- **Chakra Petch** (headings, scores), **DM Sans** (body), **JetBrains Mono** (labels), bundled
+  as `res/font` resources under the SIL Open Font License 1.1.
+- Dark grid + orange glow backdrop, warm rounded cards, dotted circle guides, orange offset
+  shadows and pill buttons.
+
 ## Architecture
 
 ```text
