@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pibardoslabs.circlerush.CircleRushApplication
 import com.pibardoslabs.circlerush.R
+import com.pibardoslabs.circlerush.domain.model.GameMode
 import com.pibardoslabs.circlerush.domain.model.LeaderboardEntry
 import com.pibardoslabs.circlerush.ui.components.BrandHeader
 import com.pibardoslabs.circlerush.ui.components.BrandTag
@@ -69,8 +70,11 @@ fun RankingScreen() {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     var selectedTab by rememberSaveable { mutableStateOf(BoardTab.GLOBAL.name) }
+    var selectedModeName by rememberSaveable { mutableStateOf(GameMode.NORMAL.name) }
     var friendCodeInput by rememberSaveable { mutableStateOf("") }
     val board = BoardTab.valueOf(selectedTab)
+    val selectedMode = GameMode.valueOf(selectedModeName)
+    val modeRanking = state.modeRankings[selectedMode]
 
     LaunchedEffect(Unit) {
         viewModel.refreshAll()
@@ -124,14 +128,56 @@ fun RankingScreen() {
             )
         }
 
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            GameMode.entries.forEach { mode ->
+                val selected = mode == selectedMode
+                val modeLabel = when (mode) {
+                    GameMode.NORMAL -> R.string.mode_normal
+                    GameMode.NO_GUIDE -> R.string.mode_no_guide
+                    GameMode.SPEED -> R.string.mode_speed
+                }
+                val shape = RoundedCornerShape(999.dp)
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(32.dp)
+                        .clip(shape)
+                        .background(
+                            if (selected) PibardosColors.Orange.copy(alpha = 0.20f)
+                            else PibardosColors.Surface.copy(alpha = 0.65f)
+                        )
+                        .border(
+                            1.dp,
+                            if (selected) PibardosColors.Orange else PibardosColors.LineDark,
+                            shape
+                        )
+                        .clickable {
+                            selectedModeName = mode.name
+                            viewModel.selectMode(mode)
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = stringResource(modeLabel).uppercase(Locale.US),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (selected) PibardosColors.OrangeBright else PibardosColors.MutedDark
+                    )
+                }
+            }
+        }
+
         if (board == BoardTab.GLOBAL) {
             LeaderboardBoard(
                 entries = state.globalEntries,
                 isLoading = state.isLoadingGlobal,
                 errorCode = state.globalError,
                 emptyText = stringResource(R.string.ranking_empty_global),
-                ownRank = state.profile?.globalRank,
-                ownBest = state.profile?.bestScore ?: 0.0,
+                ownRank = modeRanking?.globalRank,
+                ownBest = modeRanking?.bestScore ?: 0.0,
                 onRetry = {
                     viewModel.loadGlobal()
                     viewModel.loadProfile()
@@ -144,8 +190,8 @@ fun RankingScreen() {
                 isLoading = state.isLoadingWeekly,
                 errorCode = state.weeklyError,
                 emptyText = stringResource(R.string.ranking_empty_weekly),
-                ownRank = state.profile?.weeklyRank,
-                ownBest = state.profile?.weeklyBest ?: 0.0,
+                ownRank = modeRanking?.weeklyRank,
+                ownBest = modeRanking?.weeklyBest ?: 0.0,
                 onRetry = {
                     viewModel.loadWeekly()
                     viewModel.loadProfile()

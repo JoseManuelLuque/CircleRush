@@ -6,6 +6,7 @@ import com.pibardoslabs.circlerush.data.remote.SupabaseApi
 import com.pibardoslabs.circlerush.domain.model.DrawingPoint
 import com.pibardoslabs.circlerush.domain.model.GameMode
 import com.pibardoslabs.circlerush.domain.model.LeaderboardEntry
+import com.pibardoslabs.circlerush.domain.model.ModeRanking
 import com.pibardoslabs.circlerush.domain.model.PlayerProfile
 import com.pibardoslabs.circlerush.domain.model.SubmitDrawingOutcome
 import com.pibardoslabs.circlerush.domain.repository.CircleRushRepository
@@ -20,14 +21,17 @@ class SupabaseCircleRushRepository(
 
     override suspend fun updateUsername(username: String): PlayerProfile = api.updateUsername(username)
 
-    override suspend fun getGlobalLeaderboard(limit: Int): List<LeaderboardEntry> =
-        api.getGlobalLeaderboard(limit)
+    override suspend fun getGlobalLeaderboard(limit: Int, mode: GameMode): List<LeaderboardEntry> =
+        api.getGlobalLeaderboard(limit, mode)
 
-    override suspend fun getWeeklyLeaderboard(limit: Int): List<LeaderboardEntry> =
-        api.getWeeklyLeaderboard(limit)
+    override suspend fun getWeeklyLeaderboard(limit: Int, mode: GameMode): List<LeaderboardEntry> =
+        api.getWeeklyLeaderboard(limit, mode)
 
-    override suspend fun getFriendsLeaderboard(): List<LeaderboardEntry> =
-        api.getFriendsLeaderboard()
+    override suspend fun getFriendsLeaderboard(mode: GameMode): List<LeaderboardEntry> =
+        api.getFriendsLeaderboard(mode)
+
+    override suspend fun getMyModeRankings(): Map<GameMode, ModeRanking> =
+        api.getMyModeRankings()
 
     override suspend fun addFriendByCode(code: String): String = api.addFriendByCode(code)
 

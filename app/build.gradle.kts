@@ -22,6 +22,8 @@ val keystoreProperties = Properties().apply {
     }
 }
 val hasReleaseKeystore = keystoreProperties.getProperty("storeFile") != null
+val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
+val testAdmobBannerUnitId = "ca-app-pub-3940256099942544/9214589741"
 
 android {
     signingConfigs {
@@ -59,15 +61,21 @@ android {
         buildConfigField(
             "String",
             "ADMOB_BANNER_UNIT_ID",
-            "\"${localValue("ADMOB_BANNER_UNIT_ID").ifBlank { "ca-app-pub-3940256099942544/9214589741" }}\""
+            "\"$testAdmobBannerUnitId\""
         )
-        manifestPlaceholders["admobAppId"] =
-            localValue("ADMOB_APP_ID").ifBlank { "ca-app-pub-3940256099942544~3347511713" }
+        manifestPlaceholders["admobAppId"] = testAdmobAppId
     }
 
     buildTypes {
         release {
             signingConfig = signingConfigs.findByName("release")
+            buildConfigField(
+                "String",
+                "ADMOB_BANNER_UNIT_ID",
+                "\"${localValue("ADMOB_BANNER_UNIT_ID").ifBlank { testAdmobBannerUnitId }}\""
+            )
+            manifestPlaceholders["admobAppId"] =
+                localValue("ADMOB_APP_ID").ifBlank { testAdmobAppId }
             optimization {
                 enable = true
             }

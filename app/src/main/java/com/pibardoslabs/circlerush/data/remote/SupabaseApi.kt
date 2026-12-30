@@ -5,6 +5,7 @@ import com.pibardoslabs.circlerush.BuildConfig
 import com.pibardoslabs.circlerush.domain.model.DrawingPoint
 import com.pibardoslabs.circlerush.domain.model.GameMode
 import com.pibardoslabs.circlerush.domain.model.LeaderboardEntry
+import com.pibardoslabs.circlerush.domain.model.ModeRanking
 import com.pibardoslabs.circlerush.domain.model.PlayerProfile
 import com.pibardoslabs.circlerush.domain.model.RemoteException
 import com.pibardoslabs.circlerush.domain.model.SubmitDrawingOutcome
@@ -47,18 +48,37 @@ class SupabaseApi(
         return getProfile()
     }
 
-    suspend fun getGlobalLeaderboard(limit: Int): List<LeaderboardEntry> {
-        val body = JSONObject().put("p_limit", limit)
+    suspend fun getGlobalLeaderboard(limit: Int, mode: GameMode): List<LeaderboardEntry> {
+        val body = JSONObject().put("p_limit", limit).put("p_mode", mode.wireName)
         return parseLeaderboard(rpc("get_global_leaderboard", body))
     }
 
-    suspend fun getWeeklyLeaderboard(limit: Int): List<LeaderboardEntry> {
-        val body = JSONObject().put("p_limit", limit)
+    suspend fun getWeeklyLeaderboard(limit: Int, mode: GameMode): List<LeaderboardEntry> {
+        val body = JSONObject().put("p_limit", limit).put("p_mode", mode.wireName)
         return parseLeaderboard(rpc("get_weekly_leaderboard", body))
     }
 
-    suspend fun getFriendsLeaderboard(): List<LeaderboardEntry> {
-        return parseLeaderboard(rpc("get_friends_leaderboard", JSONObject()))
+    suspend fun getFriendsLeaderboard(mode: GameMode): List<LeaderboardEntry> {
+        val body = JSONObject().put("p_mode", mode.wireName)
+        return parseLeaderboard(rpc("get_friends_leaderboard", body))
+    }
+
+    suspend fun getMyModeRankings(): Map<GameMode, ModeRanking> {
+        val response = rpc("get_my_mode_rankings", JSONObject())
+        val array = JSONArray(response)
+        val result = linkedMapOf<GameMode, ModeRanking>()
+        for (index in 0 until array.length()) {
+            val obj = array.getJSONObject(index)
+            val mode = GameMode.fromWire(obj.optString("mode"))
+            result[mode] = ModeRanking(
+                mode = mode,
+                bestScore = jsonDouble(obj, "best_score"),
+                globalRank = jsonIntOrNull(obj, "global_rank"),
+                weeklyBest = jsonDouble(obj, "weekly_best"),
+                weeklyRank = jsonIntOrNull(obj, "weekly_rank")
+            )
+        }
+        return result
     }
 
     suspend fun addFriendByCode(code: String): String {

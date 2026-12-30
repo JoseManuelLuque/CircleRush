@@ -67,6 +67,8 @@ CircleRush follows the [Pibardos Labs identity](https://josemanuelluque.github.i
 - **Weekly ranking**: best scores since Monday (`get_weekly_leaderboard`).
 - **Friends ranking**: add/remove friends with their 6-character code and see
   the friends leaderboard (`get_friends_leaderboard`).
+- **Per-mode rankings**: global, weekly and friends boards are filtered by
+  Normal / No guide / Speed mode, each with its own per-mode best and rank.
 - **Server-side scoring**: the app sends normalized drawing points to the
   `submit-drawing` Edge Function, which runs the TypeScript port of
   `CircleAnalyzer`, saves the score with the service role and returns the
@@ -102,9 +104,10 @@ npx tsx supabase/tests/analyzer_test.ts
 > best score always remains available offline; failed submissions are queued
 > locally (idempotent via `client_id`) and retried on the next app start.
 >
-> The Play screen includes a single AdMob banner. Test IDs are used until
-> `ADMOB_APP_ID` and `ADMOB_BANNER_UNIT_ID` are configured; before publishing
-> remember to configure the real ad units and the corresponding consent flow.
+> The Play screen includes a single AdMob banner. Debug builds always use
+> Google test ads and show them immediately; release builds use the real
+> `ADMOB_APP_ID` / `ADMOB_BANNER_UNIT_ID` from `local.properties` and require
+> a published UMP consent message in AdMob (Privacy & messaging).
 
 ## Architecture
 

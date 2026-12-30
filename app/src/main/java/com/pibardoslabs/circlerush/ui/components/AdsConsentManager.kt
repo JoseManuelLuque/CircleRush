@@ -52,6 +52,11 @@ object AdsConsentManager {
         )
     }
 
+    /** Debug builds use Google test ads and skip the consent gate. */
+    fun enableTestAds(context: Context) {
+        allowAds(context)
+    }
+
     private fun allowAds(context: Context) {
         if (adsInitialized.compareAndSet(false, true)) {
             MobileAds.initialize(context) {}
