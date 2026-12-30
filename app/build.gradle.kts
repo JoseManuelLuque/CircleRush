@@ -16,7 +16,7 @@ fun localValue(key: String): String =
     localProperties.getProperty(key) ?: System.getenv(key) ?: ""
 
 android {
-    namespace = "com.jluqgon214.circlerush"
+    namespace = "com.pibardoslabs.circlerush"
     compileSdk {
         version = release(37) {
             minorApiLevel = 1
@@ -24,7 +24,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.jluqgon214.circlerush"
+        applicationId = "com.pibardoslabs.circlerush"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

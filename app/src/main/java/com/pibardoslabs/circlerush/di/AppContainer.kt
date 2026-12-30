@@ -1,0 +1,28 @@
+package com.pibardoslabs.circlerush.di
+
+import android.content.Context
+import com.pibardoslabs.circlerush.data.local.GameHistoryStore
+import com.pibardoslabs.circlerush.data.local.PendingSubmissionStore
+import com.pibardoslabs.circlerush.data.remote.SupabaseApi
+import com.pibardoslabs.circlerush.data.repository.SharedPreferencesBestScoreRepository
+import com.pibardoslabs.circlerush.data.repository.SupabaseCircleRushRepository
+import com.pibardoslabs.circlerush.domain.repository.BestScoreRepository
+import com.pibardoslabs.circlerush.domain.repository.CircleRushRepository
+import com.pibardoslabs.circlerush.domain.repository.GameHistoryRepository
+
+class AppContainer(context: Context) {
+    private val appContext = context.applicationContext
+
+    val bestScoreRepository: BestScoreRepository =
+        SharedPreferencesBestScoreRepository(appContext)
+
+    val gameHistoryRepository: GameHistoryRepository =
+        GameHistoryStore(appContext)
+
+    private val pendingSubmissionStore = PendingSubmissionStore(appContext)
+
+    private val supabaseApi: SupabaseApi = SupabaseApi(context = appContext)
+
+    val circleRushRepository: CircleRushRepository =
+        SupabaseCircleRushRepository(supabaseApi, pendingSubmissionStore)
+}

@@ -109,7 +109,7 @@ npx tsx supabase/tests/analyzer_test.ts
 ## Architecture
 
 ```text
-app/src/main/java/com/jluqgon214/circlerush/
+app/src/main/java/com/pibardoslabs/circlerush/
 ├── data/
 │   ├── remote/         SupabaseApi (Auth + PostgREST RPC + Edge Function)
 │   └── repository/     SharedPreferencesBestScoreRepository, SupabaseCircleRushRepository
