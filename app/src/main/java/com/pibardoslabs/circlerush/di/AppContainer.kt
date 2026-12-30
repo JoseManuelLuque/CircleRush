@@ -25,4 +25,20 @@ class AppContainer(context: Context) {
 
     val circleRushRepository: CircleRushRepository =
         SupabaseCircleRushRepository(supabaseApi, pendingSubmissionStore)
+
+    fun clearLocalData() {
+        val preferenceFiles = listOf(
+            "circlerush_history",
+            "circlerush_pending",
+            "circlerush_scores",
+            "circlerush_settings",
+            "circlerush_session"
+        )
+        for (name in preferenceFiles) {
+            appContext.getSharedPreferences(name, Context.MODE_PRIVATE)
+                .edit()
+                .clear()
+                .apply()
+        }
+    }
 }

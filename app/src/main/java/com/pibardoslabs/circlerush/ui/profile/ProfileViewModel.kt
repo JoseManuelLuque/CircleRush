@@ -26,12 +26,16 @@ data class ProfileUiState(
     val history: List<GameHistoryEntry> = emptyList(),
     val averageScore: Double? = null,
     val bestStreak: Int = 0,
-    val friendCount: Int = 0
+    val friendCount: Int = 0,
+    val isDeletingAccount: Boolean = false,
+    val deleteAccountError: String? = null,
+    val accountDeleted: Boolean = false
 )
 
 class ProfileViewModel(
     private val repository: CircleRushRepository,
-    private val historyRepository: GameHistoryRepository
+    private val historyRepository: GameHistoryRepository,
+    private val clearLocalData: () -> Unit = {}
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
@@ -111,14 +115,37 @@ class ProfileViewModel(
         _uiState.update { it.copy(saveErrorCode = null, saveSuccess = false) }
     }
 
+    fun deleteAccount() {
+        if (_uiState.value.isDeletingAccount) return
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(isDeletingAccount = true, deleteAccountError = null)
+            }
+            runCatching { repository.deleteAccount() }
+                .onSuccess {
+                    clearLocalData()
+                    _uiState.value = ProfileUiState(accountDeleted = true)
+                }
+                .onFailure { error ->
+                    _uiState.update {
+                        it.copy(
+                            isDeletingAccount = false,
+                            deleteAccountError = error.toErrorCode()
+                        )
+                    }
+                }
+        }
+    }
+
     class Factory(
         private val repository: CircleRushRepository,
-        private val historyRepository: GameHistoryRepository
+        private val historyRepository: GameHistoryRepository,
+        private val clearLocalData: () -> Unit = {}
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             if (modelClass.isAssignableFrom(ProfileViewModel::class.java)) {
-                return ProfileViewModel(repository, historyRepository) as T
+                return ProfileViewModel(repository, historyRepository, clearLocalData) as T
             }
             throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }

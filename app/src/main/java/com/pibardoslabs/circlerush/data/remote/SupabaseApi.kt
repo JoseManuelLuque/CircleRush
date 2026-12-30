@@ -73,6 +73,11 @@ class SupabaseApi(
         return (JSONTokener(response).nextValue() as? Boolean) ?: false
     }
 
+    suspend fun deleteAccount() {
+        authorizedFunction("delete-account", JSONObject())
+        preferences.edit().clear().apply()
+    }
+
     suspend fun submitDrawing(
         points: List<DrawingPoint>,
         mode: GameMode,

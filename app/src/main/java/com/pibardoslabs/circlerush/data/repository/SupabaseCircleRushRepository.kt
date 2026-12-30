@@ -79,6 +79,11 @@ class SupabaseCircleRushRepository(
         return sent
     }
 
+    override suspend fun deleteAccount() {
+        api.deleteAccount()
+        pendingStore.getAll().forEach { pendingStore.remove(it.clientId) }
+    }
+
     private fun shouldQueue(code: String): Boolean =
         code in setOf(
             "network_error",

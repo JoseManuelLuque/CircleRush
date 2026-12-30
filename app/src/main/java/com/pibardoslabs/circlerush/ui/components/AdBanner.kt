@@ -1,8 +1,11 @@
 package com.pibardoslabs.circlerush.ui.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -18,6 +21,11 @@ import com.pibardoslabs.circlerush.BuildConfig
  */
 @Composable
 fun AdBanner(modifier: Modifier = Modifier) {
+    val canRequestAds by AdsConsentManager.canRequestAds.collectAsState()
+    if (!canRequestAds) {
+        Box(modifier = modifier.fillMaxWidth().height(60.dp))
+        return
+    }
     AndroidView(
         modifier = modifier
             .fillMaxWidth()

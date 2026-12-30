@@ -1,5 +1,6 @@
 package com.pibardoslabs.circlerush.ui.profile
 
+import android.app.Activity
 import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -21,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,6 +31,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -62,6 +65,7 @@ import com.pibardoslabs.circlerush.domain.model.GameHistoryEntry
 import com.pibardoslabs.circlerush.domain.model.GameMode
 import com.pibardoslabs.circlerush.domain.model.PlayerProfile
 import com.pibardoslabs.circlerush.domain.model.gradeForScore
+import com.pibardoslabs.circlerush.ui.components.AdsConsentManager
 import com.pibardoslabs.circlerush.ui.components.BrandHeader
 import com.pibardoslabs.circlerush.ui.components.BrandTag
 import com.pibardoslabs.circlerush.ui.components.SoundSettings
@@ -79,7 +83,8 @@ fun ProfileScreen() {
     val factory = remember(app) {
         ProfileViewModel.Factory(
             app.container.circleRushRepository,
-            app.container.gameHistoryRepository
+            app.container.gameHistoryRepository,
+            clearLocalData = { app.container.clearLocalData() }
         )
     }
     val viewModel: ProfileViewModel = viewModel(factory = factory)
@@ -111,6 +116,48 @@ fun ProfileScreen() {
 
         val profile = state.profile
         when {
+            state.accountDeleted -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(PibardosColors.Surface.copy(alpha = 0.92f))
+                        .border(1.dp, PibardosColors.Orange.copy(alpha = 0.45f), RoundedCornerShape(18.dp))
+                        .padding(20.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = stringResource(R.string.profile_deleted_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = PibardosColors.Cream
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.profile_deleted_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = PibardosColors.MutedDark
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Button(
+                        onClick = {
+                            viewModel.refresh()
+                        },
+                        shape = RoundedCornerShape(999.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = PibardosColors.Orange,
+                            contentColor = PibardosColors.Ink
+                        )
+                    ) {
+                        Text(
+                            text = stringResource(R.string.profile_new_player),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+
             profile == null && state.isLoading -> {
                 Box(
                     modifier = Modifier.fillMaxWidth().weight(1f),
@@ -178,6 +225,14 @@ fun ProfileScreen() {
                         SoundSettings.setEnabled(context, enabled)
                         soundEnabled = enabled
                     },
+                    isDeletingAccount = state.isDeletingAccount,
+                    deleteAccountError = state.deleteAccountError,
+                    onDeleteAccount = viewModel::deleteAccount,
+                    onShowPrivacyOptions = {
+                        (context as? Activity)?.let { activity ->
+                            AdsConsentManager.showPrivacyOptionsForm(activity)
+                        }
+                    },
                     onSaveUsername = { viewModel.updateUsername(usernameInput) },
                     onCopyCode = {
                         clipboard.setText(AnnotatedString(profile.friendCode))
@@ -212,6 +267,10 @@ private fun ProfileContent(
     friendCount: Int,
     soundEnabled: Boolean,
     onToggleSound: (Boolean) -> Unit,
+    isDeletingAccount: Boolean,
+    deleteAccountError: String?,
+    onDeleteAccount: () -> Unit,
+    onShowPrivacyOptions: () -> Unit,
     onSaveUsername: () -> Unit,
     onCopyCode: () -> Unit,
     modifier: Modifier = Modifier
@@ -219,6 +278,9 @@ private fun ProfileContent(
     val achievements = remember(profile, history, friendCount) {
         buildAchievements(profile, history, friendCount)
     }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val privacyOptionsRequired = remember { AdsConsentManager.isPrivacyOptionsRequired(context) }
 
     Column(
         modifier = modifier
@@ -490,7 +552,109 @@ private fun ProfileContent(
             }
         }
 
+        if (privacyOptionsRequired) {
+            CardBox {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onShowPrivacyOptions)
+                ) {
+                    Text(
+                        text = stringResource(R.string.privacy_options).uppercase(Locale.US),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = PibardosColors.OrangeBright
+                    )
+                }
+            }
+        }
+
+        CardBox {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.profile_delete_title).uppercase(Locale.US),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = PibardosColors.Error
+                )
+                Text(
+                    text = stringResource(R.string.profile_delete_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = PibardosColors.MutedDark
+                )
+                if (deleteAccountError != null) {
+                    Text(
+                        text = remoteErrorText(deleteAccountError),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = PibardosColors.Error
+                    )
+                }
+                Button(
+                    onClick = { showDeleteDialog = true },
+                    enabled = !isDeletingAccount,
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    shape = RoundedCornerShape(999.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = PibardosColors.Error.copy(alpha = 0.16f),
+                        contentColor = PibardosColors.Error
+                    )
+                ) {
+                    Text(
+                        text = stringResource(R.string.profile_delete_button),
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+
         Spacer(modifier = Modifier.height(6.dp))
+    }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                if (!isDeletingAccount) showDeleteDialog = false
+            },
+            containerColor = PibardosColors.Surface,
+            titleContentColor = PibardosColors.Cream,
+            textContentColor = PibardosColors.CreamDim,
+            title = {
+                Text(
+                    text = stringResource(R.string.profile_delete_confirm_title),
+                    style = MaterialTheme.typography.titleLarge
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.profile_delete_confirm_text),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteDialog = false
+                        onDeleteAccount()
+                    },
+                    enabled = !isDeletingAccount
+                ) {
+                    Text(
+                        text = stringResource(R.string.profile_delete_confirm_yes),
+                        color = PibardosColors.Error,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showDeleteDialog = false },
+                    enabled = !isDeletingAccount
+                ) {
+                    Text(
+                        text = stringResource(R.string.cancel),
+                        color = PibardosColors.MutedDark
+                    )
+                }
+            }
+        )
     }
 }
 

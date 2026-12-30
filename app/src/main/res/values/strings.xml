@@ -135,4 +135,16 @@
     <string name="tutorial_step2">Pick Normal, No guide or Speed mode.</string>
     <string name="tutorial_step3">Beat your record and climb the global ranking.</string>
     <string name="tutorial_button">Got it!</string>
+
+    <string name="privacy_options">Ad privacy options</string>
+    <string name="cancel">Cancel</string>
+    <string name="profile_delete_title">Delete account and data</string>
+    <string name="profile_delete_desc">Permanently deletes your profile, nickname, scores, friends and history. This cannot be undone.</string>
+    <string name="profile_delete_button">Delete my account</string>
+    <string name="profile_delete_confirm_title">Delete account?</string>
+    <string name="profile_delete_confirm_text">Your profile, scores, friends and history will be permanently deleted.</string>
+    <string name="profile_delete_confirm_yes">Delete</string>
+    <string name="profile_deleted_title">Account deleted</string>
+    <string name="profile_deleted_desc">Your data has been removed. You can start a new anonymous player.</string>
+    <string name="profile_new_player">Create new player</string>
 </resources>

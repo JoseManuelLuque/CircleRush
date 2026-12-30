@@ -19,4 +19,5 @@ interface CircleRushRepository {
         mode: GameMode = GameMode.NORMAL
     ): SubmitDrawingOutcome
     suspend fun retryPendingSubmissions(): Int
+    suspend fun deleteAccount()
 }

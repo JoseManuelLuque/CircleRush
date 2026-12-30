@@ -149,6 +149,26 @@ Minimum SDK is 26 (required by the adaptive launcher icons). Compile SDK is
 Toolchain: Gradle 9.9.4, Android Gradle Plugin 9.5.3, Kotlin 2.5.0 and
 Compose BOM 2026.12.00.
 
+## Deployment and legal
+
+- **Package:** `com.pibardoslabs.circlerush`
+- **Legal pages** (ready for GitHub Pages from `/docs`):
+  - `docs/privacy-policy.html`
+  - `docs/terms.html`
+  - `docs/delete-account.html`
+- **Play Store kit:** `docs/play-store/` with Spanish listing, data-safety answers,
+  release checklist, 512px icon and 1024×500 feature graphic.
+- **Release signing:** create a local `keystore.properties` (ignored by Git) with
+  `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. The release build
+  uses it automatically when present.
+- **Release build:** `./gradlew bundleRelease` produces the signed, R8-minified
+  AAB at `app/build/outputs/bundle/release/app-release.aab`.
+- **Ads consent:** Google UMP (`com.google.android.ump:user-messaging-platform`)
+  gathers consent on every launch; the banner only loads when ads are allowed.
+  `local.properties` accepts `ADMOB_APP_ID` and `ADMOB_BANNER_UNIT_ID`.
+- **Account deletion:** `delete-account` Edge Function permanently removes the
+  authenticated user; available in Perfil and documented on the web page.
+
 ## Possible next steps
 
 1. Offline queue for pending score submissions (the local result is already kept).
