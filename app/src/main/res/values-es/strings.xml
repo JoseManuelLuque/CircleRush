@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">CircleRush</string>
+    <string name="game_title">CircleRush</string>
+    <string name="game_hint">Dibuja un círculo limpio y consigue tu puntuación.</string>
+    <string name="draw_a_circle_hint">Dibuja un círculo cerrado de un solo trazo.</string>
+    <string name="current_score">Última puntuación</string>
+    <string name="best_score">Mejor</string>
+    <string name="try_again">Reintentar</string>
+    <string name="new_personal_best">¡Nuevo récord personal!</string>
+    <string name="empty_score">—</string>
+
+    <string name="feedback_perfect">¡Círculo perfecto!</string>
+    <string name="feedback_excellent">¡Excelente!</string>
+    <string name="feedback_great">¡Gran círculo!</string>
+    <string name="feedback_good">Buen intento, sigue así.</string>
+    <string name="feedback_keep_going">Sigue practicando.</string>
+
+    <string name="error_invalid_points">El trazo contiene puntos inválidos. Inténtalo de nuevo.</string>
+    <string name="error_too_few_points">Dibuja un círculo más largo y continuo.</string>
+    <string name="error_too_many_points">El trazo es demasiado complejo. Dibuja un solo círculo.</string>
+    <string name="error_too_small">Haz el círculo más grande.</string>
+    <string name="error_too_large">El círculo es demasiado grande.</string>
+    <string name="error_not_a_circle">Eso no parece un círculo.</string>
+    <string name="error_not_closed">Cierra el círculo en el punto de inicio.</string>
+    <string name="error_incomplete_circle">Dibuja un círculo completo.</string>
+    <string name="error_multiple_loops">Dibuja solo un círculo.</string>
+    <string name="error_unstable_drawing">Dibuja un círculo suave y continuo.</string>
+</resources>

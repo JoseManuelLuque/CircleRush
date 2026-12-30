@@ -1,3 +1,28 @@
 <resources>
     <string name="app_name">CircleRush</string>
+    <string name="game_title">CircleRush</string>
+    <string name="game_hint">Draw one clean circle and get a score.</string>
+    <string name="draw_a_circle_hint">Draw a closed circle in one stroke.</string>
+    <string name="current_score">Last score</string>
+    <string name="best_score">Best</string>
+    <string name="try_again">Try again</string>
+    <string name="new_personal_best">New personal best!</string>
+    <string name="empty_score">—</string>
+
+    <string name="feedback_perfect">Perfect circle!</string>
+    <string name="feedback_excellent">Excellent!</string>
+    <string name="feedback_great">Great circle!</string>
+    <string name="feedback_good">Nice one, keep going.</string>
+    <string name="feedback_keep_going">Keep practicing.</string>
+
+    <string name="error_invalid_points">That drawing contains invalid points. Try again.</string>
+    <string name="error_too_few_points">Draw a longer, continuous circle.</string>
+    <string name="error_too_many_points">That drawing is too complex. Draw one simple circle.</string>
+    <string name="error_too_small">Make the circle larger.</string>
+    <string name="error_too_large">That circle is too large.</string>
+    <string name="error_not_a_circle">That doesn\'t look like a circle.</string>
+    <string name="error_not_closed">Close the loop at the starting point.</string>
+    <string name="error_incomplete_circle">Draw a full circle.</string>
+    <string name="error_multiple_loops">Draw just one circle.</string>
+    <string name="error_unstable_drawing">Draw one smooth, continuous circle.</string>
 </resources>
