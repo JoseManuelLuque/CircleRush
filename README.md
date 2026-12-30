@@ -9,7 +9,7 @@ on how closely the stroke matches a perfect circle.
 - Single-stroke circle drawing with one-finger tracking (extra fingers are ignored).
 - Normalized, device-independent scoring in `domain/scoring/`.
 - Local personal best persisted with `SharedPreferences`.
-- Game modes: **Normal**, **No guide** and **Speed** (4 second limit).
+- Game modes: **Normal**, **No guide** and **Speed** (1 second limit).
 - Animated score, S/A/B/C/D grade, confetti on a new best, share result action.
 - Local history and stats (average, best 90%+ streak, last 10 games chart).
 - Notifications-free first-run tutorial and optional sound effects with a toggle.

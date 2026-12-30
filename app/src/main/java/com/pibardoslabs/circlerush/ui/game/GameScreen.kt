@@ -71,7 +71,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
-private const val SPEED_MODE_LIMIT_MS = 4_000L
+private const val SPEED_MODE_LIMIT_MS = 1_000L
 
 @Composable
 fun GameScreen() {

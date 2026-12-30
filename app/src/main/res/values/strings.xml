@@ -87,11 +87,11 @@
     <string name="error_unstable_drawing">Draw one smooth, continuous circle.</string>
 
     <string name="sync_queued">No connection. We will send it later.</string>
-    <string name="error_too_slow">Too slow! Draw it in under 4 seconds.</string>
+    <string name="error_too_slow">Too slow! Draw it in under 1 second.</string>
 
     <string name="mode_normal">Normal</string>
     <string name="mode_no_guide">No guide</string>
-    <string name="mode_speed">Speed</string>
+    <string name="mode_speed">Speed 1s</string>
 
     <string name="share_result_button">Share</string>
     <string name="share_result_title">Share result</string>

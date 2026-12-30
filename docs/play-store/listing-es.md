@@ -18,7 +18,7 @@ Parece fácil... hasta que intentas pasar del 95%.
 - Puntuación calculada en servidor para que el ranking sea limpio y justo.
 - Ranking global, ranking semanal y ranking de amigos.
 - Añade amigos con tu código de 6 caracteres.
-- Modos Normal, Sin guía y Exprés (4 segundos).
+- Modos Normal, Sin guía y Exprés (1 segundo).
 - Perfil con nickname editable, estadísticas, historial de partidas y logros.
 - Nota S/A/B/C/D, gráfica de progreso y celebraciones al batir tu récord.
 - Funciona sin conexión: tu récord y tu historial se guardan en el dispositivo y las puntuaciones pendientes se envían cuando vuelve la conexión.

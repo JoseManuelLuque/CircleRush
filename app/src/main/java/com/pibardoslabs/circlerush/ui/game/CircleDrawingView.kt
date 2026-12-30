@@ -66,6 +66,9 @@ class CircleDrawingView @JvmOverloads constructor(
     private var showGuide = true
     private var maxDurationMs = 0L
     private var downTimeMs = 0L
+    private val timeoutRunnable = Runnable {
+        if (drawing && isTimedOut()) handleTimeout()
+    }
 
     init {
         contentDescription = context.getString(R.string.drawing_area_description)
@@ -87,12 +90,18 @@ class CircleDrawingView @JvmOverloads constructor(
     }
 
     fun clearDrawing() {
+        removeCallbacks(timeoutRunnable)
         points.clear()
         path.reset()
         activePointerId = MotionEvent.INVALID_POINTER_ID
         drawing = false
         downTimeMs = 0L
         invalidate()
+    }
+
+    override fun onDetachedFromWindow() {
+        removeCallbacks(timeoutRunnable)
+        super.onDetachedFromWindow()
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -117,11 +126,15 @@ class CircleDrawingView @JvmOverloads constructor(
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 parent?.requestDisallowInterceptTouchEvent(true)
+                removeCallbacks(timeoutRunnable)
                 points.clear()
                 path.reset()
                 drawing = true
                 downTimeMs = SystemClock.uptimeMillis()
                 activePointerId = event.getPointerId(0)
+                if (maxDurationMs > 0L) {
+                    postDelayed(timeoutRunnable, maxDurationMs + 20L)
+                }
                 addPoint(event.x, event.y, startNewPath = true)
                 listener?.onDrawStarted()
                 invalidate()
@@ -199,6 +212,7 @@ class CircleDrawingView @JvmOverloads constructor(
 
     private fun finishDrawing() {
         if (!drawing) return
+        removeCallbacks(timeoutRunnable)
         drawing = false
         downTimeMs = 0L
         activePointerId = MotionEvent.INVALID_POINTER_ID

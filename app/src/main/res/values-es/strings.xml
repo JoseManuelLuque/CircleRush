@@ -87,11 +87,11 @@
     <string name="error_unstable_drawing">Dibuja un círculo suave y continuo.</string>
 
     <string name="sync_queued">Sin conexión. Se enviará más tarde.</string>
-    <string name="error_too_slow">¡Demasiado lento! Dibújalo en menos de 4 segundos.</string>
+    <string name="error_too_slow">¡Demasiado lento! Dibújalo en menos de 1 segundo.</string>
 
     <string name="mode_normal">Normal</string>
     <string name="mode_no_guide">Sin guía</string>
-    <string name="mode_speed">Exprés</string>
+    <string name="mode_speed">Exprés 1s</string>
 
     <string name="share_result_button">Compartir</string>
     <string name="share_result_title">Compartir resultado</string>
