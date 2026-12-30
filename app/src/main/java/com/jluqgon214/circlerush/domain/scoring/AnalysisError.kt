@@ -10,5 +10,6 @@ enum class AnalysisError {
     NOT_CLOSED,
     INCOMPLETE_CIRCLE,
     MULTIPLE_LOOPS,
-    UNSTABLE_DRAWING
+    UNSTABLE_DRAWING,
+    TOO_SLOW
 }

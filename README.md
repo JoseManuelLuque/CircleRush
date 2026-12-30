@@ -9,8 +9,17 @@ on how closely the stroke matches a perfect circle.
 - Single-stroke circle drawing with one-finger tracking (extra fingers are ignored).
 - Normalized, device-independent scoring in `domain/scoring/`.
 - Local personal best persisted with `SharedPreferences`.
+- Game modes: **Normal**, **No guide** and **Speed** (4 second limit).
+- Animated score, S/A/B/C/D grade, confetti on a new best, share result action.
+- Local history and stats (average, best 90%+ streak, last 10 games chart).
+- Notifications-free first-run tutorial and optional sound effects with a toggle.
+- Achievements derived from stats, modes, friends and ranking.
+- Global, weekly and friends leaderboards.
+- Anonymous profile with random unique nickname, editable nickname and friend code.
+- Offline queue for score submissions (retried on next app start).
+- Single AdMob anchored banner on the Play screen instead of the old retry button.
 - Result feedback, validation errors and localized strings (English / Spanish).
-- Unit tests for the analyzer and the game ViewModel.
+- Unit tests for the analyzer, game ViewModel and history stats.
 
 ## Scoring
 
@@ -54,7 +63,8 @@ CircleRush follows the [Pibardos Labs identity](https://josemanuelluque.github.i
   `SalvajeTigre7536`) and a 6-character friend code on signup. In **Perfil**
   the player can change the nickname to a unique one (3-20 chars,
   `[A-Za-z0-9_]`).
-- **Global ranking**: top 50 + the player's own position (`get_global_leaderboard`).
+- **Global ranking**: top 50 all-time + the player's own position (`get_global_leaderboard`).
+- **Weekly ranking**: best scores since Monday (`get_weekly_leaderboard`).
 - **Friends ranking**: add/remove friends with their 6-character code and see
   the friends leaderboard (`get_friends_leaderboard`).
 - **Server-side scoring**: the app sends normalized drawing points to the
@@ -74,6 +84,9 @@ Add these to `local.properties` (ignored by Git):
 ```properties
 SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+# Optional: real AdMob IDs. Without them the banner uses Google test ads.
+ADMOB_APP_ID=ca-app-pub-xxxxxxxxxxxxxxxx~yyyyyyyyyy
+ADMOB_BANNER_UNIT_ID=ca-app-pub-xxxxxxxxxxxxxxxx/zzzzzzzzzz
 ```
 
 Deploying backend changes:
@@ -86,8 +99,12 @@ npx tsx supabase/tests/analyzer_test.ts
 
 > Anonymous sessions are stored on the device. Clearing app data or changing
 > phone without linking an account starts a new anonymous player. The local
-> best score always remains available offline; an online submission that fails
-> shows an error and can be retried by playing again.
+> best score always remains available offline; failed submissions are queued
+> locally (idempotent via `client_id`) and retried on the next app start.
+>
+> The Play screen includes a single AdMob banner. Test IDs are used until
+> `ADMOB_APP_ID` and `ADMOB_BANNER_UNIT_ID` are configured; before publishing
+> remember to configure the real ad units and the corresponding consent flow.
 
 ## Architecture
 

@@ -37,6 +37,13 @@ android {
             "SUPABASE_PUBLISHABLE_KEY",
             "\"${localValue("SUPABASE_PUBLISHABLE_KEY")}\""
         )
+        buildConfigField(
+            "String",
+            "ADMOB_BANNER_UNIT_ID",
+            "\"${localValue("ADMOB_BANNER_UNIT_ID").ifBlank { "ca-app-pub-3940256099942544/9214589741" }}\""
+        )
+        manifestPlaceholders["admobAppId"] =
+            localValue("ADMOB_APP_ID").ifBlank { "ca-app-pub-3940256099942544~3347511713" }
     }
 
     buildTypes {
@@ -74,6 +81,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(libs.play.services.ads)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

@@ -15,11 +15,14 @@ import kotlinx.coroutines.launch
 
 data class RankingUiState(
     val globalEntries: List<LeaderboardEntry> = emptyList(),
+    val weeklyEntries: List<LeaderboardEntry> = emptyList(),
     val friendsEntries: List<LeaderboardEntry> = emptyList(),
     val profile: PlayerProfile? = null,
     val isLoadingGlobal: Boolean = false,
+    val isLoadingWeekly: Boolean = false,
     val isLoadingFriends: Boolean = false,
     val globalError: String? = null,
+    val weeklyError: String? = null,
     val friendsError: String? = null,
     val isAddingFriend: Boolean = false,
     val addFriendError: String? = null,
@@ -36,6 +39,7 @@ class RankingViewModel(
     fun refreshAll() {
         loadProfile()
         loadGlobal()
+        loadWeekly()
         loadFriends()
     }
 
@@ -60,6 +64,23 @@ class RankingViewModel(
                 .onFailure { error ->
                     _uiState.update {
                         it.copy(isLoadingGlobal = false, globalError = error.toErrorCode())
+                    }
+                }
+        }
+    }
+
+    fun loadWeekly() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoadingWeekly = true, weeklyError = null) }
+            runCatching { repository.getWeeklyLeaderboard(50) }
+                .onSuccess { entries ->
+                    _uiState.update {
+                        it.copy(weeklyEntries = entries, isLoadingWeekly = false)
+                    }
+                }
+                .onFailure { error ->
+                    _uiState.update {
+                        it.copy(isLoadingWeekly = false, weeklyError = error.toErrorCode())
                     }
                 }
         }

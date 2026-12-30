@@ -75,12 +75,23 @@ Deno.serve(async (request: Request): Promise<Response> => {
       return jsonResponse({ error: "payload_too_large" }, 413);
     }
 
-    let body: { points?: unknown };
+    let body: { points?: unknown; client_id?: unknown; mode?: unknown };
     try {
       body = JSON.parse(rawBody);
     } catch {
       return jsonResponse({ error: "invalid_json" }, 400);
     }
+
+    const clientId = typeof body.client_id === "string" &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          body.client_id,
+        )
+      ? body.client_id
+      : crypto.randomUUID();
+    const mode = typeof body.mode === "string" &&
+        ["normal", "no_guide", "speed"].includes(body.mode)
+      ? body.mode
+      : "normal";
 
     if (!Array.isArray(body.points)) {
       return jsonResponse({ valid: false, error: "INVALID_POINTS", score: 0 });
@@ -125,6 +136,8 @@ Deno.serve(async (request: Request): Promise<Response> => {
         body: JSON.stringify({
           p_user_id: userId,
           p_score: score,
+          p_client_id: clientId,
+          p_mode: mode,
         }),
       },
     );

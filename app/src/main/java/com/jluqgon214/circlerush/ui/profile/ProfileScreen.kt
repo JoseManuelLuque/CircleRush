@@ -1,6 +1,7 @@
 package com.jluqgon214.circlerush.ui.profile
 
 import android.widget.Toast
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,6 +26,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,7 +40,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -45,28 +52,42 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.jluqgon214.circlerush.CircleRushApplication
 import com.jluqgon214.circlerush.R
+import com.jluqgon214.circlerush.domain.model.GameHistoryEntry
+import com.jluqgon214.circlerush.domain.model.GameMode
 import com.jluqgon214.circlerush.domain.model.PlayerProfile
+import com.jluqgon214.circlerush.domain.model.gradeForScore
 import com.jluqgon214.circlerush.ui.components.BrandHeader
 import com.jluqgon214.circlerush.ui.components.BrandTag
+import com.jluqgon214.circlerush.ui.components.SoundSettings
 import com.jluqgon214.circlerush.ui.components.remoteErrorText
 import com.jluqgon214.circlerush.ui.ranking.brandTextFieldColors
 import com.jluqgon214.circlerush.ui.theme.PibardosColors
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
 fun ProfileScreen() {
     val app = LocalContext.current.applicationContext as CircleRushApplication
-    val factory = remember(app) { ProfileViewModel.Factory(app.container.circleRushRepository) }
+    val factory = remember(app) {
+        ProfileViewModel.Factory(
+            app.container.circleRushRepository,
+            app.container.gameHistoryRepository
+        )
+    }
     val viewModel: ProfileViewModel = viewModel(factory = factory)
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     var usernameInput by rememberSaveable { mutableStateOf("") }
+    var soundEnabled by remember { mutableStateOf(SoundSettings.isEnabled(context)) }
 
     LaunchedEffect(Unit) {
         viewModel.refresh()
@@ -120,6 +141,7 @@ fun ProfileScreen() {
                         style = MaterialTheme.typography.bodyMedium,
                         color = PibardosColors.Cream
                     )
+                    Spacer(modifier = Modifier.height(10.dp))
                     Button(
                         onClick = viewModel::refresh,
                         shape = RoundedCornerShape(999.dp),
@@ -147,6 +169,15 @@ fun ProfileScreen() {
                     isSaving = state.isSaving,
                     saveErrorCode = state.saveErrorCode,
                     saveSuccess = state.saveSuccess,
+                    history = state.history,
+                    averageScore = state.averageScore,
+                    bestStreak = state.bestStreak,
+                    friendCount = state.friendCount,
+                    soundEnabled = soundEnabled,
+                    onToggleSound = { enabled ->
+                        SoundSettings.setEnabled(context, enabled)
+                        soundEnabled = enabled
+                    },
                     onSaveUsername = { viewModel.updateUsername(usernameInput) },
                     onCopyCode = {
                         clipboard.setText(AnnotatedString(profile.friendCode))
@@ -175,10 +206,20 @@ private fun ProfileContent(
     isSaving: Boolean,
     saveErrorCode: String?,
     saveSuccess: Boolean,
+    history: List<GameHistoryEntry>,
+    averageScore: Double?,
+    bestStreak: Int,
+    friendCount: Int,
+    soundEnabled: Boolean,
+    onToggleSound: (Boolean) -> Unit,
     onSaveUsername: () -> Unit,
     onCopyCode: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val achievements = remember(profile, history, friendCount) {
+        buildAchievements(profile, history, friendCount)
+    }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -215,7 +256,9 @@ private fun ProfileContent(
                     Text(
                         text = profile.username,
                         style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp),
-                        color = PibardosColors.Cream
+                        color = PibardosColors.Cream,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     BrandTag(
                         text = stringResource(R.string.profile_anonymous_tag),
@@ -247,6 +290,67 @@ private fun ProfileContent(
                 value = profile.globalRank?.let { "#$it" } ?: stringResource(R.string.profile_no_rank),
                 accent = PibardosColors.OrangeBright
             )
+        }
+
+        CardBox {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = stringResource(R.string.profile_history_title).uppercase(Locale.US),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = PibardosColors.MutedDark
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    MiniStat(
+                        modifier = Modifier.weight(1f),
+                        label = stringResource(R.string.profile_stat_average),
+                        value = averageScore?.let { String.format(Locale.US, "%.1f%%", it) }
+                            ?: stringResource(R.string.profile_no_rank)
+                    )
+                    MiniStat(
+                        modifier = Modifier.weight(1f),
+                        label = stringResource(R.string.profile_stat_streak),
+                        value = bestStreak.toString()
+                    )
+                    MiniStat(
+                        modifier = Modifier.weight(1f),
+                        label = stringResource(R.string.profile_stat_friends),
+                        value = friendCount.toString()
+                    )
+                }
+
+                if (history.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.profile_history_empty),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = PibardosColors.MutedDark
+                    )
+                } else {
+                    val recent = history.take(10)
+                    HistoryChart(entries = recent.reversed())
+                    val formatter = remember {
+                        DateTimeFormatter.ofPattern("dd MMM · HH:mm", Locale.getDefault())
+                    }
+                    recent.forEach { entry ->
+                        HistoryRow(entry = entry, formatter = formatter)
+                    }
+                }
+            }
+        }
+
+        CardBox {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.profile_achievements_title).uppercase(Locale.US),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = PibardosColors.MutedDark
+                )
+                achievements.forEach { item ->
+                    AchievementRow(item = item)
+                }
+            }
         }
 
         CardBox {
@@ -354,9 +458,249 @@ private fun ProfileContent(
             }
         }
 
+        CardBox {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.sound_title).uppercase(Locale.US),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = PibardosColors.MutedDark
+                    )
+                    Text(
+                        text = stringResource(R.string.sound_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = PibardosColors.CreamDim
+                    )
+                }
+                Switch(
+                    checked = soundEnabled,
+                    onCheckedChange = onToggleSound,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = PibardosColors.Ink,
+                        checkedTrackColor = PibardosColors.Orange,
+                        uncheckedThumbColor = PibardosColors.MutedDark,
+                        uncheckedTrackColor = PibardosColors.Surface2,
+                        uncheckedBorderColor = PibardosColors.LineDark
+                    )
+                )
+            }
+        }
+
         Spacer(modifier = Modifier.height(6.dp))
     }
 }
+
+private data class AchievementItem(
+    val id: String,
+    val titleRes: Int,
+    val descriptionRes: Int,
+    val unlocked: Boolean
+)
+
+private fun buildAchievements(
+    profile: PlayerProfile,
+    history: List<GameHistoryEntry>,
+    friendCount: Int
+): List<AchievementItem> {
+    val games = maxOf(profile.gamesPlayed, history.size)
+    return listOf(
+        AchievementItem(
+            "first",
+            R.string.achievement_first_title,
+            R.string.achievement_first_desc,
+            games >= 1
+        ),
+        AchievementItem(
+            "99",
+            R.string.achievement_99_title,
+            R.string.achievement_99_desc,
+            profile.bestScore >= 99.0
+        ),
+        AchievementItem(
+            "100",
+            R.string.achievement_100_title,
+            R.string.achievement_100_desc,
+            profile.bestScore >= 100.0
+        ),
+        AchievementItem(
+            "ten",
+            R.string.achievement_ten_title,
+            R.string.achievement_ten_desc,
+            games >= 10
+        ),
+        AchievementItem(
+            "fifty",
+            R.string.achievement_fifty_title,
+            R.string.achievement_fifty_desc,
+            games >= 50
+        ),
+        AchievementItem(
+            "noguide",
+            R.string.achievement_noguide_title,
+            R.string.achievement_noguide_desc,
+            history.any { it.mode == GameMode.NO_GUIDE }
+        ),
+        AchievementItem(
+            "speed",
+            R.string.achievement_speed_title,
+            R.string.achievement_speed_desc,
+            history.any { it.mode == GameMode.SPEED }
+        ),
+        AchievementItem(
+            "social",
+            R.string.achievement_social_title,
+            R.string.achievement_social_desc,
+            friendCount >= 1
+        ),
+        AchievementItem(
+            "top100",
+            R.string.achievement_top100_title,
+            R.string.achievement_top100_desc,
+            profile.globalRank != null && profile.globalRank <= 100
+        )
+    )
+}
+
+@Composable
+private fun AchievementRow(item: AchievementItem) {
+    val accent = if (item.unlocked) PibardosColors.Amber else PibardosColors.MutedDark
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .clip(RoundedCornerShape(9.dp))
+                .background(accent.copy(alpha = 0.14f))
+                .border(1.dp, accent.copy(alpha = if (item.unlocked) 0.6f else 0.25f), RoundedCornerShape(9.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = if (item.unlocked) "★" else "·",
+                color = accent,
+                fontWeight = FontWeight.Bold,
+                fontSize = 15.sp
+            )
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(item.titleRes),
+                style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp),
+                color = if (item.unlocked) PibardosColors.Cream else PibardosColors.MutedDark
+            )
+            Text(
+                text = stringResource(item.descriptionRes),
+                style = MaterialTheme.typography.bodySmall,
+                color = PibardosColors.MutedDark
+            )
+        }
+    }
+}
+
+@Composable
+private fun MiniStat(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = label.uppercase(Locale.US),
+            style = MaterialTheme.typography.labelSmall,
+            color = PibardosColors.MutedDark,
+            maxLines = 2
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp),
+            color = PibardosColors.Cream
+        )
+    }
+}
+
+@Composable
+private fun HistoryChart(
+    entries: List<GameHistoryEntry>,
+    modifier: Modifier = Modifier
+) {
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(68.dp)
+    ) {
+        if (entries.isEmpty()) return@Canvas
+        val gap = 4.dp.toPx()
+        val barWidth = ((size.width - gap * (entries.size - 1).coerceAtLeast(0)) / entries.size)
+            .coerceAtLeast(1f)
+        entries.forEachIndexed { index, entry ->
+            val height = (entry.score.coerceIn(0.0, 100.0) / 100.0).toFloat() * size.height
+            val color = when {
+                entry.score >= 99.0 -> PibardosColors.Amber
+                entry.score >= 90.0 -> PibardosColors.OrangeBright
+                entry.score >= 70.0 -> PibardosColors.Orange
+                else -> PibardosColors.MutedDark
+            }
+            drawRoundRect(
+                color = color,
+                topLeft = Offset(index * (barWidth + gap), size.height - height),
+                size = Size(barWidth, height),
+                cornerRadius = CornerRadius(3.dp.toPx(), 3.dp.toPx())
+            )
+        }
+    }
+}
+
+@Composable
+private fun HistoryRow(
+    entry: GameHistoryEntry,
+    formatter: DateTimeFormatter
+) {
+    val dateText = remember(entry.timestamp) {
+        Instant.ofEpochMilli(entry.timestamp)
+            .atZone(ZoneId.systemDefault())
+            .format(formatter)
+    }
+    val modeLabel = stringResource(
+        when (entry.mode) {
+            GameMode.NORMAL -> R.string.mode_normal
+            GameMode.NO_GUIDE -> R.string.mode_no_guide
+            GameMode.SPEED -> R.string.mode_speed
+        }
+    )
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = formatScoreColor(entry.score),
+            style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp),
+            color = if (entry.score >= 90.0) PibardosColors.OrangeBright else PibardosColors.Cream
+        )
+        Text(
+            text = "${gradeForScore(entry.score)} · ${modeLabel.uppercase(Locale.US)}",
+            style = MaterialTheme.typography.labelSmall,
+            color = PibardosColors.MutedDark,
+            modifier = Modifier.weight(1f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = dateText,
+            style = MaterialTheme.typography.labelSmall,
+            color = PibardosColors.MutedDark
+        )
+    }
+}
+
+private fun formatScoreColor(score: Double): String =
+    String.format(Locale.US, "%.2f%%", score)
 
 @Composable
 private fun CardBox(
@@ -378,7 +722,7 @@ private fun CardBox(
 private fun StatCard(
     label: String,
     value: String,
-    accent: androidx.compose.ui.graphics.Color,
+    accent: Color,
     modifier: Modifier = Modifier
 ) {
     Column(

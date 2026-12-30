@@ -194,6 +194,7 @@ fun remoteErrorText(code: String?): String {
             "not_configured" -> R.string.error_not_configured
             "not_authenticated", "auth_error" -> R.string.error_not_authenticated
             "network_error" -> R.string.error_network
+            "queued_offline" -> R.string.sync_queued
             "INVALID_POINTS", "TOO_FEW_POINTS", "TOO_MANY_POINTS", "TOO_SMALL",
             "TOO_LARGE", "NOT_A_CIRCLE", "NOT_CLOSED", "INCOMPLETE_CIRCLE",
             "MULTIPLE_LOOPS", "UNSTABLE_DRAWING" -> R.string.error_server_rejected

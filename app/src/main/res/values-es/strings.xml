@@ -85,4 +85,54 @@
     <string name="error_incomplete_circle">Dibuja un círculo completo.</string>
     <string name="error_multiple_loops">Dibuja solo un círculo.</string>
     <string name="error_unstable_drawing">Dibuja un círculo suave y continuo.</string>
+
+    <string name="sync_queued">Sin conexión. Se enviará más tarde.</string>
+    <string name="error_too_slow">¡Demasiado lento! Dibújalo en menos de 4 segundos.</string>
+
+    <string name="mode_normal">Normal</string>
+    <string name="mode_no_guide">Sin guía</string>
+    <string name="mode_speed">Exprés</string>
+
+    <string name="share_result_button">Compartir</string>
+    <string name="share_result_title">Compartir resultado</string>
+    <string name="share_result_text">¡He sacado %1$s en CircleRush! Mi récord es %2$s y estoy en %3$s. ¿Puedes superarlo?</string>
+    <string name="share_no_rank">sin puesto</string>
+
+    <string name="ranking_tab_weekly">Semanal</string>
+    <string name="ranking_empty_weekly">Aún no hay puntuaciones esta semana. ¡Sé el primero!</string>
+
+    <string name="profile_history_title">Estadísticas e historial</string>
+    <string name="profile_stat_average">Media</string>
+    <string name="profile_stat_streak">Mejor racha 90%+</string>
+    <string name="profile_stat_friends">Amigos</string>
+    <string name="profile_history_empty">Dibuja un círculo para empezar tu historial.</string>
+    <string name="profile_achievements_title">Logros</string>
+
+    <string name="achievement_first_title">Primer círculo</string>
+    <string name="achievement_first_desc">Completa un círculo válido.</string>
+    <string name="achievement_99_title">Casi perfecto</string>
+    <string name="achievement_99_desc">Consigue un 99% o más.</string>
+    <string name="achievement_100_title">Círculo perfecto</string>
+    <string name="achievement_100_desc">Consigue exactamente un 100%.</string>
+    <string name="achievement_ten_title">Calentando</string>
+    <string name="achievement_ten_desc">Juega 10 partidas.</string>
+    <string name="achievement_fifty_title">Veterano</string>
+    <string name="achievement_fifty_desc">Juega 50 partidas.</string>
+    <string name="achievement_noguide_title">Sin red</string>
+    <string name="achievement_noguide_desc">Puntúa un círculo válido en modo Sin guía.</string>
+    <string name="achievement_speed_title">Relámpago</string>
+    <string name="achievement_speed_desc">Puntúa un círculo válido en modo Exprés.</string>
+    <string name="achievement_social_title">Social</string>
+    <string name="achievement_social_desc">Añade a tu primer amigo.</string>
+    <string name="achievement_top100_title">Top 100</string>
+    <string name="achievement_top100_desc">Entra en el top 100 mundial.</string>
+
+    <string name="sound_title">Sonido</string>
+    <string name="sound_hint">Reproduce tonos cortos al terminar un círculo.</string>
+
+    <string name="tutorial_title">Cómo jugar</string>
+    <string name="tutorial_step1">Dibuja un círculo cerrado con un dedo.</string>
+    <string name="tutorial_step2">Elige modo Normal, Sin guía o Exprés.</string>
+    <string name="tutorial_step3">Bate tu récord y sube en el ranking global.</string>
+    <string name="tutorial_button">¡Entendido!</string>
 </resources>

@@ -3,6 +3,7 @@ package com.jluqgon214.circlerush.data.remote
 import android.content.Context
 import com.jluqgon214.circlerush.BuildConfig
 import com.jluqgon214.circlerush.domain.model.DrawingPoint
+import com.jluqgon214.circlerush.domain.model.GameMode
 import com.jluqgon214.circlerush.domain.model.LeaderboardEntry
 import com.jluqgon214.circlerush.domain.model.PlayerProfile
 import com.jluqgon214.circlerush.domain.model.RemoteException
@@ -51,6 +52,11 @@ class SupabaseApi(
         return parseLeaderboard(rpc("get_global_leaderboard", body))
     }
 
+    suspend fun getWeeklyLeaderboard(limit: Int): List<LeaderboardEntry> {
+        val body = JSONObject().put("p_limit", limit)
+        return parseLeaderboard(rpc("get_weekly_leaderboard", body))
+    }
+
     suspend fun getFriendsLeaderboard(): List<LeaderboardEntry> {
         return parseLeaderboard(rpc("get_friends_leaderboard", JSONObject()))
     }
@@ -67,7 +73,11 @@ class SupabaseApi(
         return (JSONTokener(response).nextValue() as? Boolean) ?: false
     }
 
-    suspend fun submitDrawing(points: List<DrawingPoint>): SubmitDrawingOutcome {
+    suspend fun submitDrawing(
+        points: List<DrawingPoint>,
+        mode: GameMode,
+        clientId: String
+    ): SubmitDrawingOutcome {
         if (!isConfigured) throw RemoteException("not_configured")
 
         return try {
@@ -79,7 +89,10 @@ class SupabaseApi(
                         .put("y", point.y.toDouble())
                 )
             }
-            val payload = JSONObject().put("points", pointsArray)
+            val payload = JSONObject()
+                .put("points", pointsArray)
+                .put("mode", mode.wireName)
+                .put("client_id", clientId)
             val result = authorizedFunction("submit-drawing", payload)
             val json = JSONObject(result)
             if (!json.optBoolean("valid", false)) {
@@ -286,7 +299,9 @@ class SupabaseApi(
             friendCode = obj.optString("friend_code"),
             bestScore = jsonDouble(obj, "best_score"),
             gamesPlayed = jsonIntOrNull(obj, "games_played") ?: 0,
-            globalRank = jsonIntOrNull(obj, "global_rank")
+            globalRank = jsonIntOrNull(obj, "global_rank"),
+            weeklyBest = jsonDouble(obj, "weekly_best"),
+            weeklyRank = jsonIntOrNull(obj, "weekly_rank")
         )
     }
 

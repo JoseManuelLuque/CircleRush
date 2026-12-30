@@ -4,9 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.jluqgon214.circlerush.domain.model.DrawingPoint
+import com.jluqgon214.circlerush.domain.model.GameHistoryEntry
+import com.jluqgon214.circlerush.domain.model.GameMode
 import com.jluqgon214.circlerush.domain.model.SubmitDrawingOutcome
 import com.jluqgon214.circlerush.domain.repository.BestScoreRepository
 import com.jluqgon214.circlerush.domain.repository.CircleRushRepository
+import com.jluqgon214.circlerush.domain.repository.GameHistoryRepository
 import com.jluqgon214.circlerush.domain.scoring.AnalysisError
 import com.jluqgon214.circlerush.domain.scoring.CircleAnalysisMetrics
 import com.jluqgon214.circlerush.domain.scoring.CircleAnalyzer
@@ -27,13 +30,15 @@ data class GameUiState(
     val metrics: CircleAnalysisMetrics? = null,
     val isSyncing: Boolean = false,
     val syncError: String? = null,
-    val globalRank: Int? = null
+    val globalRank: Int? = null,
+    val mode: GameMode = GameMode.NORMAL
 )
 
 class GameViewModel(
     private val bestScoreRepository: BestScoreRepository,
     private val remoteRepository: CircleRushRepository? = null,
-    private val analyzer: CircleAnalyzer = CircleAnalyzer()
+    private val analyzer: CircleAnalyzer = CircleAnalyzer(),
+    private val historyRepository: GameHistoryRepository? = null
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -41,6 +46,24 @@ class GameViewModel(
     )
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
     private var submitJob: Job? = null
+
+    fun selectMode(mode: GameMode) {
+        submitJob?.cancel()
+        submitJob = null
+        _uiState.update {
+            it.copy(
+                mode = mode,
+                isDrawing = false,
+                score = null,
+                isNewBest = false,
+                error = null,
+                metrics = null,
+                isSyncing = false,
+                syncError = null,
+                globalRank = null
+            )
+        }
+    }
 
     fun onDrawStarted() {
         submitJob?.cancel()
@@ -60,6 +83,7 @@ class GameViewModel(
     }
 
     fun onDrawCompleted(points: List<DrawingPoint>) {
+        val mode = _uiState.value.mode
         val result = analyzer.analyze(points)
         if (!result.isValid) {
             _uiState.update {
@@ -76,6 +100,14 @@ class GameViewModel(
             }
             return
         }
+
+        historyRepository?.add(
+            GameHistoryEntry(
+                score = result.score,
+                mode = mode,
+                timestamp = System.currentTimeMillis()
+            )
+        )
 
         val current = _uiState.value
         val isNewBest = result.score > current.bestScore
@@ -101,7 +133,7 @@ class GameViewModel(
         val remote = remoteRepository ?: return
         submitJob?.cancel()
         submitJob = viewModelScope.launch {
-            val outcome = remote.submitDrawing(points)
+            val outcome = remote.submitDrawing(points, mode)
             _uiState.update { state ->
                 when (outcome) {
                     is SubmitDrawingOutcome.Saved -> {
@@ -130,6 +162,23 @@ class GameViewModel(
         }
     }
 
+    fun onDrawTimedOut() {
+        submitJob?.cancel()
+        submitJob = null
+        _uiState.update {
+            it.copy(
+                isDrawing = false,
+                score = null,
+                isNewBest = false,
+                error = AnalysisError.TOO_SLOW,
+                metrics = null,
+                isSyncing = false,
+                syncError = null,
+                globalRank = null
+            )
+        }
+    }
+
     fun onDrawCancelled() {
         _uiState.update {
             if (it.isDrawing) it.copy(isDrawing = false) else it
@@ -140,18 +189,23 @@ class GameViewModel(
         submitJob?.cancel()
         submitJob = null
         _uiState.update {
-            GameUiState(bestScore = it.bestScore)
+            GameUiState(bestScore = it.bestScore, mode = it.mode)
         }
     }
 
     class Factory(
         private val bestScoreRepository: BestScoreRepository,
-        private val remoteRepository: CircleRushRepository? = null
+        private val remoteRepository: CircleRushRepository? = null,
+        private val historyRepository: GameHistoryRepository? = null
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             if (modelClass.isAssignableFrom(GameViewModel::class.java)) {
-                return GameViewModel(bestScoreRepository, remoteRepository) as T
+                return GameViewModel(
+                    bestScoreRepository,
+                    remoteRepository,
+                    historyRepository = historyRepository
+                ) as T
             }
             throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }

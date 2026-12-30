@@ -3,9 +3,13 @@ package com.jluqgon214.circlerush.ui.profile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.jluqgon214.circlerush.domain.model.GameHistoryEntry
 import com.jluqgon214.circlerush.domain.model.PlayerProfile
 import com.jluqgon214.circlerush.domain.model.RemoteException
+import com.jluqgon214.circlerush.domain.model.averageScore
+import com.jluqgon214.circlerush.domain.model.bestStreak
 import com.jluqgon214.circlerush.domain.repository.CircleRushRepository
+import com.jluqgon214.circlerush.domain.repository.GameHistoryRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,17 +22,23 @@ data class ProfileUiState(
     val errorCode: String? = null,
     val isSaving: Boolean = false,
     val saveErrorCode: String? = null,
-    val saveSuccess: Boolean = false
+    val saveSuccess: Boolean = false,
+    val history: List<GameHistoryEntry> = emptyList(),
+    val averageScore: Double? = null,
+    val bestStreak: Int = 0,
+    val friendCount: Int = 0
 )
 
 class ProfileViewModel(
-    private val repository: CircleRushRepository
+    private val repository: CircleRushRepository,
+    private val historyRepository: GameHistoryRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
     fun refresh() {
+        loadLocalHistory()
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorCode = null) }
             runCatching { repository.getProfile() }
@@ -40,6 +50,25 @@ class ProfileViewModel(
                         it.copy(isLoading = false, errorCode = error.toErrorCode())
                     }
                 }
+        }
+        viewModelScope.launch {
+            runCatching { repository.getFriendsLeaderboard() }
+                .onSuccess { entries ->
+                    _uiState.update {
+                        it.copy(friendCount = entries.count { entry -> !entry.isMe })
+                    }
+                }
+        }
+    }
+
+    private fun loadLocalHistory() {
+        val entries = historyRepository.getAll()
+        _uiState.update {
+            it.copy(
+                history = entries,
+                averageScore = averageScore(entries),
+                bestStreak = bestStreak(entries)
+            )
         }
     }
 
@@ -83,12 +112,13 @@ class ProfileViewModel(
     }
 
     class Factory(
-        private val repository: CircleRushRepository
+        private val repository: CircleRushRepository,
+        private val historyRepository: GameHistoryRepository
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             if (modelClass.isAssignableFrom(ProfileViewModel::class.java)) {
-                return ProfileViewModel(repository) as T
+                return ProfileViewModel(repository, historyRepository) as T
             }
             throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }

@@ -7,6 +7,7 @@ import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PointF
+import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
@@ -28,6 +29,7 @@ class CircleDrawingView @JvmOverloads constructor(
         fun onDrawStarted()
         fun onDrawingCompleted(points: List<DrawingPoint>)
         fun onDrawingCancelled()
+        fun onDrawingTimedOut()
     }
 
     private val path = Path()
@@ -61,6 +63,9 @@ class CircleDrawingView @JvmOverloads constructor(
     private var listener: OnDrawingCompleteListener? = null
     private var activePointerId = MotionEvent.INVALID_POINTER_ID
     private var drawing = false
+    private var showGuide = true
+    private var maxDurationMs = 0L
+    private var downTimeMs = 0L
 
     init {
         contentDescription = context.getString(R.string.drawing_area_description)
@@ -70,11 +75,23 @@ class CircleDrawingView @JvmOverloads constructor(
         this.listener = listener
     }
 
+    fun setShowGuide(value: Boolean) {
+        if (showGuide != value) {
+            showGuide = value
+            invalidate()
+        }
+    }
+
+    fun setMaxDurationMs(value: Long) {
+        maxDurationMs = value
+    }
+
     fun clearDrawing() {
         points.clear()
         path.reset()
         activePointerId = MotionEvent.INVALID_POINTER_ID
         drawing = false
+        downTimeMs = 0L
         invalidate()
     }
 
@@ -84,9 +101,11 @@ class CircleDrawingView @JvmOverloads constructor(
         val centerY = height / 2f
         val radius = min(width, height) * 0.34f
 
-        canvas.drawLine(0f, centerY, width.toFloat(), centerY, crosshairPaint)
-        canvas.drawLine(centerX, 0f, centerX, height.toFloat(), crosshairPaint)
-        canvas.drawCircle(centerX, centerY, radius, guidePaint)
+        if (showGuide) {
+            canvas.drawLine(0f, centerY, width.toFloat(), centerY, crosshairPaint)
+            canvas.drawLine(centerX, 0f, centerX, height.toFloat(), crosshairPaint)
+            canvas.drawCircle(centerX, centerY, radius, guidePaint)
+        }
 
         if (points.size > 1) {
             canvas.drawPath(path, glowPaint)
@@ -101,6 +120,7 @@ class CircleDrawingView @JvmOverloads constructor(
                 points.clear()
                 path.reset()
                 drawing = true
+                downTimeMs = SystemClock.uptimeMillis()
                 activePointerId = event.getPointerId(0)
                 addPoint(event.x, event.y, startNewPath = true)
                 listener?.onDrawStarted()
@@ -110,6 +130,10 @@ class CircleDrawingView @JvmOverloads constructor(
 
             MotionEvent.ACTION_MOVE -> {
                 if (!drawing) return true
+                if (isTimedOut()) {
+                    handleTimeout()
+                    return true
+                }
                 val pointerIndex = event.findPointerIndex(activePointerId)
                 if (pointerIndex < 0) return true
 
@@ -135,6 +159,10 @@ class CircleDrawingView @JvmOverloads constructor(
 
             MotionEvent.ACTION_UP -> {
                 if (drawing && event.getPointerId(event.actionIndex) == activePointerId) {
+                    if (isTimedOut()) {
+                        handleTimeout()
+                        return true
+                    }
                     addPoint(event.x, event.y)
                     finishDrawing()
                 }
@@ -160,9 +188,19 @@ class CircleDrawingView @JvmOverloads constructor(
         }
     }
 
+    private fun isTimedOut(): Boolean =
+        maxDurationMs > 0L && downTimeMs > 0L &&
+            SystemClock.uptimeMillis() - downTimeMs > maxDurationMs
+
+    private fun handleTimeout() {
+        clearDrawing()
+        listener?.onDrawingTimedOut()
+    }
+
     private fun finishDrawing() {
         if (!drawing) return
         drawing = false
+        downTimeMs = 0L
         activePointerId = MotionEvent.INVALID_POINTER_ID
         val normalizedPoints = normalizePoints()
         listener?.onDrawingCompleted(normalizedPoints)

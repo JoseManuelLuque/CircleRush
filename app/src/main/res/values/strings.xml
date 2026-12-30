@@ -85,4 +85,54 @@
     <string name="error_incomplete_circle">Draw a full circle.</string>
     <string name="error_multiple_loops">Draw just one circle.</string>
     <string name="error_unstable_drawing">Draw one smooth, continuous circle.</string>
+
+    <string name="sync_queued">No connection. We will send it later.</string>
+    <string name="error_too_slow">Too slow! Draw it in under 4 seconds.</string>
+
+    <string name="mode_normal">Normal</string>
+    <string name="mode_no_guide">No guide</string>
+    <string name="mode_speed">Speed</string>
+
+    <string name="share_result_button">Share</string>
+    <string name="share_result_title">Share result</string>
+    <string name="share_result_text">I scored %1$s on CircleRush! My best is %2$s and my position is %3$s. Can you beat it?</string>
+    <string name="share_no_rank">unranked</string>
+
+    <string name="ranking_tab_weekly">Weekly</string>
+    <string name="ranking_empty_weekly">No scores this week yet. Be the first!</string>
+
+    <string name="profile_history_title">Stats &amp; history</string>
+    <string name="profile_stat_average">Average</string>
+    <string name="profile_stat_streak">Best 90%+ streak</string>
+    <string name="profile_stat_friends">Friends</string>
+    <string name="profile_history_empty">Play a circle to start your history.</string>
+    <string name="profile_achievements_title">Achievements</string>
+
+    <string name="achievement_first_title">First circle</string>
+    <string name="achievement_first_desc">Complete a valid circle.</string>
+    <string name="achievement_99_title">Almost perfect</string>
+    <string name="achievement_99_desc">Score 99% or more.</string>
+    <string name="achievement_100_title">Perfect circle</string>
+    <string name="achievement_100_desc">Score exactly 100%.</string>
+    <string name="achievement_ten_title">Warming up</string>
+    <string name="achievement_ten_desc">Play 10 games.</string>
+    <string name="achievement_fifty_title">Veteran</string>
+    <string name="achievement_fifty_desc">Play 50 games.</string>
+    <string name="achievement_noguide_title">No guide</string>
+    <string name="achievement_noguide_desc">Score a valid circle in No guide mode.</string>
+    <string name="achievement_speed_title">Lightning</string>
+    <string name="achievement_speed_desc">Score a valid circle in Speed mode.</string>
+    <string name="achievement_social_title">Social</string>
+    <string name="achievement_social_desc">Add your first friend.</string>
+    <string name="achievement_top100_title">Top 100</string>
+    <string name="achievement_top100_desc">Reach the worldwide top 100.</string>
+
+    <string name="sound_title">Sound</string>
+    <string name="sound_hint">Play short tones when a circle ends.</string>
+
+    <string name="tutorial_title">How to play</string>
+    <string name="tutorial_step1">Draw one closed circle with one finger.</string>
+    <string name="tutorial_step2">Pick Normal, No guide or Speed mode.</string>
+    <string name="tutorial_step3">Beat your record and climb the global ranking.</string>
+    <string name="tutorial_button">Got it!</string>
 </resources>

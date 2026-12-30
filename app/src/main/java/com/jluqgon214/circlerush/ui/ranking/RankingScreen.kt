@@ -58,7 +58,7 @@ import com.jluqgon214.circlerush.ui.components.remoteErrorText
 import com.jluqgon214.circlerush.ui.theme.PibardosColors
 import java.util.Locale
 
-private enum class BoardTab { GLOBAL, FRIENDS }
+private enum class BoardTab { GLOBAL, WEEKLY, FRIENDS }
 
 @Composable
 fun RankingScreen() {
@@ -104,6 +104,16 @@ fun RankingScreen() {
             )
             BoardTabButton(
                 modifier = Modifier.weight(1f),
+                text = stringResource(R.string.ranking_tab_weekly),
+                selected = board == BoardTab.WEEKLY,
+                onClick = {
+                    selectedTab = BoardTab.WEEKLY.name
+                    viewModel.loadWeekly()
+                    viewModel.loadProfile()
+                }
+            )
+            BoardTabButton(
+                modifier = Modifier.weight(1f),
                 text = stringResource(R.string.ranking_tab_friends),
                 selected = board == BoardTab.FRIENDS,
                 onClick = {
@@ -115,13 +125,32 @@ fun RankingScreen() {
         }
 
         if (board == BoardTab.GLOBAL) {
-            GlobalBoard(
-                state = state,
-                modifier = Modifier.weight(1f),
+            LeaderboardBoard(
+                entries = state.globalEntries,
+                isLoading = state.isLoadingGlobal,
+                errorCode = state.globalError,
+                emptyText = stringResource(R.string.ranking_empty_global),
+                ownRank = state.profile?.globalRank,
+                ownBest = state.profile?.bestScore ?: 0.0,
                 onRetry = {
                     viewModel.loadGlobal()
                     viewModel.loadProfile()
-                }
+                },
+                modifier = Modifier.weight(1f)
+            )
+        } else if (board == BoardTab.WEEKLY) {
+            LeaderboardBoard(
+                entries = state.weeklyEntries,
+                isLoading = state.isLoadingWeekly,
+                errorCode = state.weeklyError,
+                emptyText = stringResource(R.string.ranking_empty_weekly),
+                ownRank = state.profile?.weeklyRank,
+                ownBest = state.profile?.weeklyBest ?: 0.0,
+                onRetry = {
+                    viewModel.loadWeekly()
+                    viewModel.loadProfile()
+                },
+                modifier = Modifier.weight(1f)
             )
         } else {
             FriendsBoard(
@@ -185,28 +214,33 @@ private fun BoardTabButton(
 }
 
 @Composable
-private fun GlobalBoard(
-    state: RankingUiState,
+private fun LeaderboardBoard(
+    entries: List<LeaderboardEntry>,
+    isLoading: Boolean,
+    errorCode: String?,
+    emptyText: String,
+    ownRank: Int?,
+    ownBest: Double,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         when {
-            state.isLoadingGlobal && state.globalEntries.isEmpty() -> {
+            isLoading && entries.isEmpty() -> {
                 BoardLoading(modifier = Modifier.weight(1f))
             }
 
-            state.globalError != null && state.globalEntries.isEmpty() -> {
+            errorCode != null && entries.isEmpty() -> {
                 BoardError(
-                    message = remoteErrorText(state.globalError),
+                    message = remoteErrorText(errorCode),
                     onRetry = onRetry,
                     modifier = Modifier.weight(1f)
                 )
             }
 
-            state.globalEntries.isEmpty() -> {
+            entries.isEmpty() -> {
                 BoardEmpty(
-                    text = stringResource(R.string.ranking_empty_global),
+                    text = emptyText,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -217,7 +251,7 @@ private fun GlobalBoard(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(
-                        items = state.globalEntries,
+                        items = entries,
                         key = { "${it.rank}:${it.username}" }
                     ) { entry ->
                         LeaderboardRow(
@@ -229,51 +263,40 @@ private fun GlobalBoard(
             }
         }
 
-        val profile = state.profile
-        if (profile != null) {
-            if (profile.bestScore > 0.0 && profile.globalRank != null) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(PibardosColors.Orange.copy(alpha = 0.10f))
-                        .border(1.dp, PibardosColors.Orange.copy(alpha = 0.5f), RoundedCornerShape(18.dp))
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "#${profile.globalRank}",
-                        style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
-                        color = PibardosColors.OrangeBright
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.ranking_your_position).uppercase(Locale.US),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = PibardosColors.MutedDark
-                        )
-                        Text(
-                            text = profile.username,
-                            style = MaterialTheme.typography.titleSmall,
-                            color = PibardosColors.Cream,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    Text(
-                        text = formatScore(profile.bestScore),
-                        style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp),
-                        color = PibardosColors.Amber
-                    )
-                }
-            } else {
+        if (ownBest > 0.0 && ownRank != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(PibardosColors.Orange.copy(alpha = 0.10f))
+                    .border(1.dp, PibardosColors.Orange.copy(alpha = 0.5f), RoundedCornerShape(18.dp))
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(
-                    text = stringResource(R.string.ranking_unranked),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = PibardosColors.MutedDark
+                    text = "#$ownRank",
+                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
+                    color = PibardosColors.OrangeBright
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = stringResource(R.string.ranking_your_position).uppercase(Locale.US),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = PibardosColors.MutedDark,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = formatScore(ownBest),
+                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp),
+                    color = PibardosColors.Amber
                 )
             }
+        } else {
+            Text(
+                text = stringResource(R.string.ranking_unranked),
+                style = MaterialTheme.typography.bodyMedium,
+                color = PibardosColors.MutedDark
+            )
         }
     }
 }
