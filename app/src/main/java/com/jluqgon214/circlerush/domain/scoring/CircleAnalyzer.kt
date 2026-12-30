@@ -6,7 +6,6 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.round
 import kotlin.math.sqrt
 
@@ -69,6 +68,8 @@ class CircleAnalyzer(
         val count = cleaned.size
         var radialErrorSum = 0.0
         var segmentLengthSum = 0.0
+        var minRadius = Double.POSITIVE_INFINITY
+        var maxRadius = 0.0
         val angles = DoubleArray(count)
 
         for (index in 0 until count) {
@@ -79,6 +80,8 @@ class CircleAnalyzer(
             val dy = y - fit.centerY
             val distance = hypot(dx, dy)
             radialErrorSum += abs(distance - fit.radius)
+            if (distance < minRadius) minRadius = distance
+            if (distance > maxRadius) maxRadius = distance
             angles[index] = atan2(dy, dx)
 
             if (index > 0) {
@@ -113,8 +116,14 @@ class CircleAnalyzer(
         val closureErrorRatio = closureExcess / fit.radius
         val closureScore = (1.0 - closureErrorRatio / config.closureTolerance).coerceIn(0.0, 1.0)
 
-        val aspectRatio = if (diameter > 0.0) min(width, height) / max(width, height) else 0.0
-        val roundnessScore = (aspectRatio / config.roundnessTolerance).coerceIn(0.0, 1.0)
+        // Roundness measures how uniform the distance to the fitted center is.
+        // Unlike bounding-box aspect ratio, it is rotation invariant and a
+        // square-like shape does not score as a circle.
+        val roundness = if (maxRadius > 0.0) minRadius / maxRadius else 0.0
+        val roundnessScore = (
+            (roundness - config.minRoundness) /
+                (config.roundnessTolerance - config.minRoundness)
+            ).coerceIn(0.0, 1.0)
 
         val smoothnessScore = calculateSmoothness(cleaned, totalSweep)
 
@@ -125,7 +134,7 @@ class CircleAnalyzer(
             radialErrorRatio = radialErrorRatio,
             closureErrorRatio = closureErrorRatio,
             coverageTurns = coverageTurns,
-            roundness = aspectRatio,
+            roundness = roundness,
             smoothness = smoothnessScore,
             radialScore = radialScore,
             closureScore = closureScore,
@@ -134,7 +143,7 @@ class CircleAnalyzer(
             smoothnessScore = smoothnessScore
         )
 
-        if (radialErrorRatio > config.maxRadialErrorRatio || aspectRatio < config.minRoundness) {
+        if (radialErrorRatio > config.maxRadialErrorRatio || roundness < config.minRoundness) {
             return invalid(AnalysisError.NOT_A_CIRCLE, metrics)
         }
         if (smoothnessScore < config.minSmoothness) {

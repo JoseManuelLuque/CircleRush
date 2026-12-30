@@ -24,7 +24,7 @@ The score is a weighted combination of:
 | Radial accuracy | 40% | Mean distance of points from the least-squares fitted circle |
 | Closure | 20% | Distance between the end and the starting point |
 | Coverage | 15% | Total angular sweep around the fitted center |
-| Roundness | 15% | Bounding-box aspect ratio (circle vs ellipse) |
+| Roundness | 15% | Radial isotropy: min/max distance from the fitted center (rotation invariant; catches squares and ellipses) |
 | Smoothness | 10% | Backtracking and sharp turns along the stroke |
 
 Invalid drawings are rejected with an `AnalysisError` instead of producing a

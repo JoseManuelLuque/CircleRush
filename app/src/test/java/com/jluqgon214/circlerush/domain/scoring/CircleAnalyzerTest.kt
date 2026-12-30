@@ -182,6 +182,37 @@ class CircleAnalyzerTest {
     }
 
     @Test
+    fun squareLikeDrawingDoesNotGetPerfectRoundness() {
+        val points = buildSquarePoints(halfSide = 0.25, stepsPerSide = 24)
+
+        val result = analyzer.analyze(points)
+
+        val metrics = result.metrics!!
+        assertEquals(0.7071, metrics.roundness, 0.01)
+        assertTrue(metrics.roundnessScore < 0.5)
+    }
+
+    @Test
+    fun rotatedEllipseIsPenalizedByRoundness() {
+        val angleOffset = PI / 4.0
+        val points = (0 until 64).map { index ->
+            val angle = index * 2.0 * PI / 64.0
+            val x = cos(angle) * 0.28
+            val y = sin(angle) * 0.22
+            DrawingPoint(
+                (0.5 + x * cos(angleOffset) - y * sin(angleOffset)).toFloat(),
+                (0.5 + x * sin(angleOffset) + y * cos(angleOffset)).toFloat()
+            )
+        }
+
+        val result = analyzer.analyze(points)
+
+        assertTrue(result.isValid)
+        val metrics = result.metrics!!
+        assertTrue(metrics.roundnessScore < 0.75)
+    }
+
+    @Test
     fun scoringIsDeterministic() {
         val points = buildCirclePoints(steps = 64)
         val first = analyzer.analyze(points)
@@ -219,5 +250,43 @@ class CircleAnalyzerTest {
                 (centerY + sin(angle) * radius).toFloat()
             )
         }
+    }
+
+    private fun buildSquarePoints(
+        halfSide: Double,
+        stepsPerSide: Int,
+        centerX: Double = 0.5,
+        centerY: Double = 0.5
+    ): List<DrawingPoint> {
+        val points = mutableListOf<DrawingPoint>()
+        for (i in 0 until stepsPerSide) {
+            val t = i.toDouble() / stepsPerSide
+            points += DrawingPoint(
+                (centerX - halfSide + 2.0 * halfSide * t).toFloat(),
+                (centerY - halfSide).toFloat()
+            )
+        }
+        for (i in 0 until stepsPerSide) {
+            val t = i.toDouble() / stepsPerSide
+            points += DrawingPoint(
+                (centerX + halfSide).toFloat(),
+                (centerY - halfSide + 2.0 * halfSide * t).toFloat()
+            )
+        }
+        for (i in 0 until stepsPerSide) {
+            val t = i.toDouble() / stepsPerSide
+            points += DrawingPoint(
+                (centerX + halfSide - 2.0 * halfSide * t).toFloat(),
+                (centerY + halfSide).toFloat()
+            )
+        }
+        for (i in 0 until stepsPerSide) {
+            val t = i.toDouble() / stepsPerSide
+            points += DrawingPoint(
+                (centerX - halfSide).toFloat(),
+                (centerY + halfSide - 2.0 * halfSide * t).toFloat()
+            )
+        }
+        return points
     }
 }
