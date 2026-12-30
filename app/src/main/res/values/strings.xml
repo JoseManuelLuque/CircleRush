@@ -16,6 +16,58 @@
     <string name="metric_closure">Closure</string>
     <string name="metric_shape">Shape</string>
     <string name="drawing_area_description">Drawing area. Draw a single closed circle with one finger.</string>
+    <string name="sync_in_progress">Syncing score...</string>
+    <string name="global_rank_format">#%1$d worldwide</string>
+
+    <string name="tab_play">Play</string>
+    <string name="tab_ranking">Ranking</string>
+    <string name="tab_profile">Profile</string>
+
+    <string name="ranking_title_first">Ranking</string>
+    <string name="ranking_title_accent">Global</string>
+    <string name="ranking_subtitle">Top 50 players and your position.</string>
+    <string name="ranking_tab_global">Global</string>
+    <string name="ranking_tab_friends">Friends</string>
+    <string name="ranking_empty_global">No scores yet. Draw a circle and be the first!</string>
+    <string name="ranking_empty_friends">You are the first here. Share your friend code!</string>
+    <string name="ranking_your_position">Your position</string>
+    <string name="ranking_unranked">Play a valid circle to enter the ranking.</string>
+    <string name="ranking_you">You</string>
+    <string name="ranking_remove">Remove</string>
+
+    <string name="friend_code_share_title">Your friend code</string>
+    <string name="friend_code_share_hint">Share it so your friends can add you.</string>
+    <string name="friend_code_copy">Copy</string>
+    <string name="friend_code_copied">Code copied</string>
+    <string name="friend_add_title">Add friend by code</string>
+    <string name="friend_code_placeholder">6-character code</string>
+    <string name="friend_add_button">Add</string>
+    <string name="friend_added_format">%1$s added!</string>
+
+    <string name="profile_title_first">Your</string>
+    <string name="profile_title_accent">Profile</string>
+    <string name="profile_subtitle">Your name, your code and your best circles.</string>
+    <string name="profile_anonymous_tag">Anonymous player</string>
+    <string name="profile_stat_best">Best</string>
+    <string name="profile_stat_games">Games</string>
+    <string name="profile_stat_rank">World rank</string>
+    <string name="profile_no_rank">—</string>
+    <string name="profile_edit_title">Change nickname</string>
+    <string name="profile_edit_hint">3 to 20 characters: letters, numbers and underscore. Unique.</string>
+    <string name="profile_save">Save name</string>
+    <string name="profile_saved">Nickname updated!</string>
+    <string name="profile_retry">Retry</string>
+
+    <string name="error_username_invalid">Use 3 to 20 letters, numbers or underscores.</string>
+    <string name="error_username_taken">That nickname is already taken.</string>
+    <string name="error_username_reserved">That nickname is reserved.</string>
+    <string name="error_friend_code_invalid">Enter a 6-character friend code.</string>
+    <string name="error_friend_not_found">No player has that friend code.</string>
+    <string name="error_cannot_add_self">You can\'t add yourself.</string>
+    <string name="error_not_configured">Online services are not configured.</string>
+    <string name="error_not_authenticated">Could not start an anonymous session.</string>
+    <string name="error_network">Connection problem. Try again.</string>
+    <string name="error_server_rejected">The server did not accept that drawing.</string>
 
     <string name="feedback_perfect">Perfect circle!</string>
     <string name="feedback_excellent">Excellent!</string>

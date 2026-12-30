@@ -1,0 +1,99 @@
+package com.jluqgon214.circlerush.ui.profile
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.jluqgon214.circlerush.domain.model.PlayerProfile
+import com.jluqgon214.circlerush.domain.model.RemoteException
+import com.jluqgon214.circlerush.domain.repository.CircleRushRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class ProfileUiState(
+    val profile: PlayerProfile? = null,
+    val isLoading: Boolean = false,
+    val errorCode: String? = null,
+    val isSaving: Boolean = false,
+    val saveErrorCode: String? = null,
+    val saveSuccess: Boolean = false
+)
+
+class ProfileViewModel(
+    private val repository: CircleRushRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(ProfileUiState())
+    val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
+
+    fun refresh() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorCode = null) }
+            runCatching { repository.getProfile() }
+                .onSuccess { profile ->
+                    _uiState.update { it.copy(profile = profile, isLoading = false, errorCode = null) }
+                }
+                .onFailure { error ->
+                    _uiState.update {
+                        it.copy(isLoading = false, errorCode = error.toErrorCode())
+                    }
+                }
+        }
+    }
+
+    fun updateUsername(input: String) {
+        val clean = input.trim()
+        if (clean.length !in 3..20 || !clean.matches(Regex("^[A-Za-z0-9_]+$"))) {
+            _uiState.update { it.copy(saveErrorCode = "username_invalid", saveSuccess = false) }
+            return
+        }
+        if (_uiState.value.isSaving) return
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(isSaving = true, saveErrorCode = null, saveSuccess = false)
+            }
+            runCatching { repository.updateUsername(clean) }
+                .onSuccess { profile ->
+                    _uiState.update {
+                        it.copy(
+                            profile = profile,
+                            isSaving = false,
+                            saveErrorCode = null,
+                            saveSuccess = true
+                        )
+                    }
+                }
+                .onFailure { error ->
+                    _uiState.update {
+                        it.copy(
+                            isSaving = false,
+                            saveErrorCode = error.toErrorCode(),
+                            saveSuccess = false
+                        )
+                    }
+                }
+        }
+    }
+
+    fun clearSaveStatus() {
+        _uiState.update { it.copy(saveErrorCode = null, saveSuccess = false) }
+    }
+
+    class Factory(
+        private val repository: CircleRushRepository
+    ) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            if (modelClass.isAssignableFrom(ProfileViewModel::class.java)) {
+                return ProfileViewModel(repository) as T
+            }
+            throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+        }
+    }
+}
+
+internal fun Throwable.toErrorCode(): String =
+    (this as? RemoteException)?.code ?: "network_error"

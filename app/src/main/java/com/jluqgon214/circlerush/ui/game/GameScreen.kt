@@ -1,7 +1,6 @@
 package com.jluqgon214.circlerush.ui.game
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -17,9 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -36,27 +33,27 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.jluqgon214.circlerush.CircleRushApplication
 import com.jluqgon214.circlerush.R
-import com.jluqgon214.circlerush.data.repository.SharedPreferencesBestScoreRepository
 import com.jluqgon214.circlerush.domain.model.DrawingPoint
 import com.jluqgon214.circlerush.domain.scoring.AnalysisError
 import com.jluqgon214.circlerush.domain.scoring.CircleAnalysisMetrics
+import com.jluqgon214.circlerush.ui.components.BrandBackdrop
+import com.jluqgon214.circlerush.ui.components.BrandHeader
+import com.jluqgon214.circlerush.ui.components.BrandTag
+import com.jluqgon214.circlerush.ui.components.remoteErrorText
 import com.jluqgon214.circlerush.ui.theme.CircleRushTheme
 import com.jluqgon214.circlerush.ui.theme.PibardosColors
 import java.util.Locale
@@ -64,9 +61,12 @@ import kotlin.math.roundToInt
 
 @Composable
 fun GameScreen() {
-    val context = LocalContext.current.applicationContext
-    val factory = remember(context) {
-        GameViewModel.Factory(SharedPreferencesBestScoreRepository(context))
+    val app = LocalContext.current.applicationContext as CircleRushApplication
+    val factory = remember(app) {
+        GameViewModel.Factory(
+            bestScoreRepository = app.container.bestScoreRepository,
+            remoteRepository = app.container.circleRushRepository
+        )
     }
     val viewModel: GameViewModel = viewModel(factory = factory)
     val uiState by viewModel.uiState.collectAsState()
@@ -102,206 +102,77 @@ internal fun GameScreenContent(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(PibardosColors.Ink)) {
-        BrandBackdrop(modifier = Modifier.matchParentSize())
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .systemBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 12.dp)
-        ) {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                BrandHeader()
-
-                BoxWithConstraints(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    val availableSide = minOf(maxWidth.value, maxHeight.value)
-                    val canvasSide = if (availableSide.isFinite() && availableSide > 0f) {
-                        availableSide.dp
-                    } else {
-                        maxWidth
-                    }
-
-                    DrawingCard(
-                        size = canvasSide,
-                        drawingViewHolder = drawingViewHolder,
-                        onDrawStarted = { currentOnDrawStarted.value() },
-                        onDrawCompleted = { currentOnDrawCompleted.value(it) },
-                        onDrawCancelled = { currentOnDrawCancelled.value() }
-                    )
-                }
-
-                ScoreRow(
-                    score = uiState.score,
-                    bestScore = uiState.bestScore
-                )
-
-                ResultArea(
-                    uiState = uiState
-                )
-
-                Button(
-                    onClick = {
-                        drawingViewHolder.view?.clearDrawing()
-                        onTryAgain()
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(54.dp),
-                    shape = RoundedCornerShape(999.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = PibardosColors.Orange,
-                        contentColor = PibardosColors.Ink
-                    ),
-                    contentPadding = PaddingValues(horizontal = 24.dp),
-                    elevation = ButtonDefaults.buttonElevation(
-                        defaultElevation = 0.dp,
-                        pressedElevation = 0.dp,
-                        disabledElevation = 0.dp,
-                        hoveredElevation = 0.dp,
-                        focusedElevation = 0.dp
-                    )
-                ) {
-                    Text(
-                        text = stringResource(R.string.try_again),
-                        fontFamily = MaterialTheme.typography.labelLarge.fontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BrandBackdrop(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        drawRect(color = PibardosColors.Ink)
-        drawRect(
-            brush = Brush.radialGradient(
-                colors = listOf(PibardosColors.Orange.copy(alpha = 0.22f), Color.Transparent),
-                center = Offset(size.width * 0.9f, size.height * 0.12f),
-                radius = size.width * 0.85f
-            )
-        )
-        drawRect(
-            brush = Brush.radialGradient(
-                colors = listOf(PibardosColors.Amber.copy(alpha = 0.10f), Color.Transparent),
-                center = Offset(size.width * 0.05f, size.height * 0.95f),
-                radius = size.width * 0.8f
-            )
-        )
-
-        val step = 56.dp.toPx()
-        val lineColor = PibardosColors.Cream.copy(alpha = 0.05f)
-        var x = 0f
-        while (x < size.width) {
-            drawLine(lineColor, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1f)
-            x += step
-        }
-        var y = 0f
-        while (y < size.height) {
-            drawLine(lineColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
-            y += step
-        }
-    }
-}
-
-@Composable
-private fun BrandHeader() {
-    val brandText = stringResource(R.string.brand_name).uppercase(Locale.US)
-    val labsStart = brandText.indexOf("LABS").coerceAtLeast(0)
-    val styledBrand = buildAnnotatedString {
-        append(brandText.substring(0, labsStart))
-        withStyle(SpanStyle(color = PibardosColors.OrangeBright)) {
-            append(brandText.substring(labsStart))
-        }
-    }
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Top
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 20.dp, vertical = 12.dp)
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .width(26.dp)
-                        .height(3.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(PibardosColors.Orange)
-                )
-                Text(
-                    text = styledBrand,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = PibardosColors.CreamDim
-                )
-            }
-
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(
-                    text = stringResource(R.string.game_title_circle).uppercase(Locale.US),
-                    style = MaterialTheme.typography.headlineLarge.copy(
-                        fontSize = 32.sp,
-                        lineHeight = 32.sp,
-                        letterSpacing = (-0.7).sp
-                    ),
-                    color = PibardosColors.Cream
-                )
-                Spacer(modifier = Modifier.width(7.dp))
-                Text(
-                    text = stringResource(R.string.game_title_rush).uppercase(Locale.US),
-                    style = MaterialTheme.typography.headlineLarge.copy(
-                        fontSize = 32.sp,
-                        lineHeight = 32.sp,
-                        letterSpacing = (-0.7).sp
-                    ),
-                    color = PibardosColors.Orange
-                )
-            }
-
-            Text(
-                text = stringResource(R.string.game_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = PibardosColors.MutedDark
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .padding(top = 2.dp)
-                .clip(RoundedCornerShape(999.dp))
-                .background(PibardosColors.Surface.copy(alpha = 0.85f))
-                .border(1.dp, PibardosColors.LineDark, RoundedCornerShape(999.dp))
-                .padding(horizontal = 10.dp, vertical = 6.dp)
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            BrandHeader(
+                titleFirst = stringResource(R.string.game_title_circle),
+                titleAccent = stringResource(R.string.game_title_rush),
+                subtitle = stringResource(R.string.game_hint)
+            )
+
+            BoxWithConstraints(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(6.dp)
-                        .clip(CircleShape)
-                        .background(PibardosColors.Orange)
+                val availableSide = minOf(maxWidth.value, maxHeight.value)
+                val canvasSide = if (availableSide.isFinite() && availableSide > 0f) {
+                    availableSide.dp
+                } else {
+                    maxWidth
+                }
+
+                DrawingCard(
+                    size = canvasSide,
+                    drawingViewHolder = drawingViewHolder,
+                    onDrawStarted = { currentOnDrawStarted.value() },
+                    onDrawCompleted = { currentOnDrawCompleted.value(it) },
+                    onDrawCancelled = { currentOnDrawCancelled.value() }
                 )
+            }
+
+            ScoreRow(
+                score = uiState.score,
+                bestScore = uiState.bestScore
+            )
+
+            ResultArea(uiState = uiState)
+
+            Button(
+                onClick = {
+                    drawingViewHolder.view?.clearDrawing()
+                    onTryAgain()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp),
+                shape = RoundedCornerShape(999.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = PibardosColors.Orange,
+                    contentColor = PibardosColors.Ink
+                ),
+                contentPadding = PaddingValues(horizontal = 24.dp),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 0.dp,
+                    pressedElevation = 0.dp,
+                    disabledElevation = 0.dp,
+                    hoveredElevation = 0.dp,
+                    focusedElevation = 0.dp
+                )
+            ) {
                 Text(
-                    text = stringResource(R.string.brand_badge),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = PibardosColors.MutedDark
+                    text = stringResource(R.string.try_again),
+                    fontFamily = MaterialTheme.typography.labelLarge.fontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp
                 )
             }
         }
@@ -310,7 +181,7 @@ private fun BrandHeader() {
 
 @Composable
 private fun DrawingCard(
-    size: androidx.compose.ui.unit.Dp,
+    size: Dp,
     drawingViewHolder: DrawingViewHolder,
     onDrawStarted: () -> Unit,
     onDrawCompleted: (List<DrawingPoint>) -> Unit,
@@ -467,27 +338,40 @@ private fun ResultArea(uiState: GameUiState) {
                             modifier = Modifier.weight(1f)
                         )
                         if (uiState.isNewBest) {
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(999.dp))
-                                    .background(PibardosColors.Amber.copy(alpha = 0.14f))
-                                    .border(
-                                        1.dp,
-                                        PibardosColors.Amber.copy(alpha = 0.55f),
-                                        RoundedCornerShape(999.dp)
-                                    )
-                                    .padding(horizontal = 10.dp, vertical = 5.dp)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.new_personal_best).uppercase(Locale.US),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = PibardosColors.Amber
-                                )
-                            }
+                            BrandTag(
+                                text = stringResource(R.string.new_personal_best),
+                                accent = PibardosColors.Amber
+                            )
                         }
                     }
 
                     uiState.metrics?.let { MetricsRow(metrics = it) }
+
+                    when {
+                        uiState.isSyncing -> {
+                            Text(
+                                text = stringResource(R.string.sync_in_progress),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = PibardosColors.MutedDark
+                            )
+                        }
+
+                        uiState.syncError != null -> {
+                            Text(
+                                text = remoteErrorText(uiState.syncError),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = PibardosColors.Error
+                            )
+                        }
+
+                        uiState.globalRank != null -> {
+                            Text(
+                                text = stringResource(R.string.global_rank_format, uiState.globalRank),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = PibardosColors.Amber
+                            )
+                        }
+                    }
                 }
             }
 
@@ -620,30 +504,34 @@ private class DrawingViewHolder {
 @Composable
 private fun GameScreenPreview() {
     CircleRushTheme {
-        GameScreenContent(
-            uiState = GameUiState(
-                score = 97.42,
-                bestScore = 98.10,
-                metrics = CircleAnalysisMetrics(
-                    centerX = 0.5,
-                    centerY = 0.5,
-                    radius = 0.25,
-                    radialErrorRatio = 0.01,
-                    closureErrorRatio = 0.01,
-                    coverageTurns = 1.0,
-                    roundness = 0.99,
-                    smoothness = 0.99,
-                    radialScore = 0.97,
-                    closureScore = 0.98,
-                    coverageScore = 1.0,
-                    roundnessScore = 0.99,
-                    smoothnessScore = 1.0
-                )
-            ),
-            onDrawStarted = {},
-            onDrawCompleted = {},
-            onDrawCancelled = {},
-            onTryAgain = {}
-        )
+        Box(modifier = Modifier.fillMaxSize().background(PibardosColors.Ink)) {
+            BrandBackdrop(modifier = Modifier.matchParentSize())
+            GameScreenContent(
+                uiState = GameUiState(
+                    score = 97.42,
+                    bestScore = 98.10,
+                    globalRank = 842,
+                    metrics = CircleAnalysisMetrics(
+                        centerX = 0.5,
+                        centerY = 0.5,
+                        radius = 0.25,
+                        radialErrorRatio = 0.01,
+                        closureErrorRatio = 0.01,
+                        coverageTurns = 1.0,
+                        roundness = 0.99,
+                        smoothness = 0.99,
+                        radialScore = 0.97,
+                        closureScore = 0.98,
+                        coverageScore = 1.0,
+                        roundnessScore = 0.99,
+                        smoothnessScore = 1.0
+                    )
+                ),
+                onDrawStarted = {},
+                onDrawCompleted = {},
+                onDrawCancelled = {},
+                onTryAgain = {}
+            )
+        }
     }
 }

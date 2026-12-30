@@ -16,6 +16,58 @@
     <string name="metric_closure">Cierre</string>
     <string name="metric_shape">Forma</string>
     <string name="drawing_area_description">Área de dibujo. Dibuja un círculo cerrado con un dedo.</string>
+    <string name="sync_in_progress">Sincronizando puntuación...</string>
+    <string name="global_rank_format">#%1$d en el mundo</string>
+
+    <string name="tab_play">Jugar</string>
+    <string name="tab_ranking">Ranking</string>
+    <string name="tab_profile">Perfil</string>
+
+    <string name="ranking_title_first">Ranking</string>
+    <string name="ranking_title_accent">Global</string>
+    <string name="ranking_subtitle">Top 50 jugadores y tu posición.</string>
+    <string name="ranking_tab_global">Global</string>
+    <string name="ranking_tab_friends">Amigos</string>
+    <string name="ranking_empty_global">Aún no hay puntuaciones. ¡Dibuja un círculo y sé el primero!</string>
+    <string name="ranking_empty_friends">Eres el primero aquí. ¡Comparte tu código de amigo!</string>
+    <string name="ranking_your_position">Tu posición</string>
+    <string name="ranking_unranked">Dibuja un círculo válido para entrar en el ranking.</string>
+    <string name="ranking_you">Tú</string>
+    <string name="ranking_remove">Quitar</string>
+
+    <string name="friend_code_share_title">Tu código de amigo</string>
+    <string name="friend_code_share_hint">Compártelo para que tus amigos te añadan.</string>
+    <string name="friend_code_copy">Copiar</string>
+    <string name="friend_code_copied">Código copiado</string>
+    <string name="friend_add_title">Añadir amigo por código</string>
+    <string name="friend_code_placeholder">Código de 6 caracteres</string>
+    <string name="friend_add_button">Añadir</string>
+    <string name="friend_added_format">¡%1$s añadido!</string>
+
+    <string name="profile_title_first">Tu</string>
+    <string name="profile_title_accent">Perfil</string>
+    <string name="profile_subtitle">Tu nombre, tu código y tus mejores círculos.</string>
+    <string name="profile_anonymous_tag">Jugador anónimo</string>
+    <string name="profile_stat_best">Mejor</string>
+    <string name="profile_stat_games">Partidas</string>
+    <string name="profile_stat_rank">Puesto mundial</string>
+    <string name="profile_no_rank">—</string>
+    <string name="profile_edit_title">Cambiar nickname</string>
+    <string name="profile_edit_hint">De 3 a 20 caracteres: letras, números y guion bajo. Único.</string>
+    <string name="profile_save">Guardar nombre</string>
+    <string name="profile_saved">¡Nickname actualizado!</string>
+    <string name="profile_retry">Reintentar</string>
+
+    <string name="error_username_invalid">Usa de 3 a 20 letras, números o guion bajo.</string>
+    <string name="error_username_taken">Ese nickname ya está en uso.</string>
+    <string name="error_username_reserved">Ese nickname está reservado.</string>
+    <string name="error_friend_code_invalid">Introduce un código de 6 caracteres.</string>
+    <string name="error_friend_not_found">Ningún jugador tiene ese código.</string>
+    <string name="error_cannot_add_self">No puedes añadirte a ti mismo.</string>
+    <string name="error_not_configured">Los servicios online no están configurados.</string>
+    <string name="error_not_authenticated">No se pudo iniciar la sesión anónima.</string>
+    <string name="error_network">Problema de conexión. Inténtalo de nuevo.</string>
+    <string name="error_server_rejected">El servidor no aceptó ese trazo.</string>
 
     <string name="feedback_perfect">¡Círculo perfecto!</string>
     <string name="feedback_excellent">¡Excelente!</string>
