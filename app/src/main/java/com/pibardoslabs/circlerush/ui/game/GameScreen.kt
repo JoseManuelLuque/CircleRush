@@ -93,6 +93,10 @@ fun GameScreen() {
     val viewModel: GameViewModel = viewModel(factory = factory)
     val uiState by viewModel.uiState.collectAsState()
 
+    LaunchedEffect(Unit) {
+        viewModel.syncWithLocalState()
+    }
+
     GameScreenContent(
         uiState = uiState,
         onDrawStarted = viewModel::onDrawStarted,

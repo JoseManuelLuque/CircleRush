@@ -53,6 +53,18 @@ class GameViewModel(
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
     private var submitJob: Job? = null
 
+    /** Keeps the game UI in sync with the local stores after account deletion. */
+    fun syncWithLocalState() {
+        val persistedBest = bestScoreRepository.getBestScore()
+        _uiState.update { state ->
+            if (persistedBest == 0.0 && state.bestScore > 0.0) {
+                GameUiState(bestScore = 0.0, mode = state.mode)
+            } else {
+                state.copy(bestScore = persistedBest)
+            }
+        }
+    }
+
     fun selectMode(mode: GameMode) {
         submitJob?.cancel()
         submitJob = null

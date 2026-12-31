@@ -38,6 +38,7 @@ class AppContainer(context: Context) {
             "circlerush_scores",
             "circlerush_settings",
             "circlerush_achievements",
+            "circlerush_onboarding",
             "circlerush_session"
         )
         for (name in preferenceFiles) {
