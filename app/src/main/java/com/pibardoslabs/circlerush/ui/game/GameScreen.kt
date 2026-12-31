@@ -32,8 +32,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +55,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pibardoslabs.circlerush.CircleRushApplication
 import com.pibardoslabs.circlerush.R
+import com.pibardoslabs.circlerush.domain.model.Achievement
 import com.pibardoslabs.circlerush.domain.model.DrawingPoint
 import com.pibardoslabs.circlerush.domain.model.GameMode
 import com.pibardoslabs.circlerush.domain.model.gradeForScore
@@ -63,10 +66,13 @@ import com.pibardoslabs.circlerush.ui.components.BrandBackdrop
 import com.pibardoslabs.circlerush.ui.components.BrandHeader
 import com.pibardoslabs.circlerush.ui.components.BrandTag
 import com.pibardoslabs.circlerush.ui.components.SoundCue
+import com.pibardoslabs.circlerush.ui.components.achievementDescriptionRes
+import com.pibardoslabs.circlerush.ui.components.achievementTitleRes
 import com.pibardoslabs.circlerush.ui.components.playSound
 import com.pibardoslabs.circlerush.ui.components.remoteErrorText
 import com.pibardoslabs.circlerush.ui.theme.CircleRushTheme
 import com.pibardoslabs.circlerush.ui.theme.PibardosColors
+import kotlinx.coroutines.delay
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.random.Random
@@ -80,7 +86,8 @@ fun GameScreen() {
         GameViewModel.Factory(
             bestScoreRepository = app.container.bestScoreRepository,
             remoteRepository = app.container.circleRushRepository,
-            historyRepository = app.container.gameHistoryRepository
+            historyRepository = app.container.gameHistoryRepository,
+            achievementRepository = app.container.achievementRepository
         )
     }
     val viewModel: GameViewModel = viewModel(factory = factory)
@@ -114,6 +121,21 @@ internal fun GameScreenContent(
     val currentOnDrawTimedOut = rememberUpdatedState(onDrawTimedOut)
     val haptics = LocalHapticFeedback.current
     val animatedScore = remember { Animatable(0f) }
+    var currentAchievement by remember { mutableStateOf<Achievement?>(null) }
+
+    LaunchedEffect(uiState.achievementEventId, uiState.score) {
+        val unlocked = uiState.newAchievements
+        if (uiState.score == null || unlocked.isEmpty()) {
+            currentAchievement = null
+            return@LaunchedEffect
+        }
+        for (achievement in unlocked) {
+            currentAchievement = achievement
+            playSound(context, SoundCue.ACHIEVEMENT)
+            delay(2600L)
+        }
+        currentAchievement = null
+    }
 
     LaunchedEffect(uiState.score) {
         val target = uiState.score
@@ -227,6 +249,68 @@ internal fun GameScreenContent(
             visible = uiState.isNewBest && uiState.score != null,
             modifier = Modifier.matchParentSize()
         )
+
+        currentAchievement?.let { achievement ->
+            AchievementToast(
+                achievement = achievement,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 68.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun AchievementToast(
+    achievement: Achievement,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(PibardosColors.Surface2.copy(alpha = 0.98f))
+            .border(1.5.dp, PibardosColors.Amber, RoundedCornerShape(18.dp))
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(PibardosColors.Amber.copy(alpha = 0.16f))
+                .border(1.dp, PibardosColors.Amber.copy(alpha = 0.6f), RoundedCornerShape(12.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "★",
+                color = PibardosColors.Amber,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.achievement_unlocked_label).uppercase(Locale.US),
+                style = MaterialTheme.typography.labelSmall,
+                color = PibardosColors.Amber
+            )
+            Text(
+                text = stringResource(achievementTitleRes(achievement)),
+                style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp),
+                color = PibardosColors.Cream
+            )
+            Text(
+                text = stringResource(achievementDescriptionRes(achievement)),
+                style = MaterialTheme.typography.bodySmall,
+                color = PibardosColors.MutedDark
+            )
+        }
     }
 }
 

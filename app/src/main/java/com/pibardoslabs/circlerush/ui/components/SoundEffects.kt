@@ -28,20 +28,37 @@ object SoundSettings {
 enum class SoundCue {
     SUCCESS,
     NEW_BEST,
+    ACHIEVEMENT,
     ERROR
 }
 
 fun playSound(context: Context, cue: SoundCue) {
     if (!SoundSettings.isEnabled(context)) return
     runCatching {
+        val handler = Handler(Looper.getMainLooper())
+        if (cue == SoundCue.ACHIEVEMENT) {
+            // Short two-note "ta-da" for a newly unlocked achievement.
+            val generator = ToneGenerator(AudioManager.STREAM_MUSIC, 65)
+            generator.startTone(ToneGenerator.TONE_PROP_BEEP2, 110)
+            handler.postDelayed(
+                { runCatching { generator.startTone(ToneGenerator.TONE_PROP_ACK, 200) } },
+                140L
+            )
+            handler.postDelayed(
+                { runCatching { generator.release() } },
+                520L
+            )
+            return@runCatching
+        }
         val tone = when (cue) {
             SoundCue.SUCCESS -> ToneGenerator.TONE_PROP_BEEP
             SoundCue.NEW_BEST -> ToneGenerator.TONE_PROP_ACK
             SoundCue.ERROR -> ToneGenerator.TONE_PROP_NACK
+            SoundCue.ACHIEVEMENT -> ToneGenerator.TONE_PROP_ACK
         }
         val generator = ToneGenerator(AudioManager.STREAM_MUSIC, 60)
         generator.startTone(tone, 150)
-        Handler(Looper.getMainLooper()).postDelayed(
+        handler.postDelayed(
             { runCatching { generator.release() } },
             350L
         )

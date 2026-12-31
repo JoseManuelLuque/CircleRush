@@ -4,7 +4,7 @@
     <string name="game_title_circle">Circle</string>
     <string name="game_title_rush">Rush</string>
     <string name="brand_name">Pibardos Labs.</string>
-    <string name="brand_badge">LAB / 01</string>
+    <string name="achievement_unlocked_label">Achievement unlocked!</string>
     <string name="game_hint">Draw one clean circle and get a score.</string>
     <string name="draw_a_circle_hint">Draw a closed circle in one stroke.</string>
     <string name="current_score">Last score</string>

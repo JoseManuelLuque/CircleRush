@@ -73,80 +73,42 @@ fun BrandBackdrop(modifier: Modifier = Modifier) {
 fun BrandHeader(
     titleFirst: String,
     titleAccent: String? = null,
-    subtitle: String? = null,
-    badge: String = stringResource(R.string.brand_badge)
+    subtitle: String? = null
 ) {
-    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val showBadge = maxWidth >= 310.dp
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                BrandWordmark()
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(
-                        text = titleFirst.uppercase(Locale.US),
-                        style = MaterialTheme.typography.headlineLarge.copy(
-                            fontSize = 30.sp,
-                            lineHeight = 30.sp,
-                            letterSpacing = (-0.7).sp
-                        ),
-                        color = PibardosColors.Cream
-                    )
-                    if (!titleAccent.isNullOrBlank()) {
-                        Spacer(modifier = Modifier.width(7.dp))
-                        Text(
-                            text = titleAccent.uppercase(Locale.US),
-                            style = MaterialTheme.typography.headlineLarge.copy(
-                                fontSize = 30.sp,
-                                lineHeight = 30.sp,
-                                letterSpacing = (-0.7).sp
-                            ),
-                            color = PibardosColors.Orange
-                        )
-                    }
-                }
-                if (!subtitle.isNullOrBlank()) {
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = PibardosColors.MutedDark
-                    )
-                }
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        BrandWordmark()
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(
+                text = titleFirst.uppercase(Locale.US),
+                style = MaterialTheme.typography.headlineLarge.copy(
+                    fontSize = 30.sp,
+                    lineHeight = 30.sp,
+                    letterSpacing = (-0.7).sp
+                ),
+                color = PibardosColors.Cream
+            )
+            if (!titleAccent.isNullOrBlank()) {
+                Spacer(modifier = Modifier.width(7.dp))
+                Text(
+                    text = titleAccent.uppercase(Locale.US),
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontSize = 30.sp,
+                        lineHeight = 30.sp,
+                        letterSpacing = (-0.7).sp
+                    ),
+                    color = PibardosColors.Orange
+                )
             }
-
-            if (showBadge) {
-                Box(
-                    modifier = Modifier
-                        .padding(top = 2.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(PibardosColors.Surface.copy(alpha = 0.85f))
-                        .border(1.dp, PibardosColors.LineDark, RoundedCornerShape(999.dp))
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(PibardosColors.Orange)
-                        )
-                        Text(
-                            text = badge,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = PibardosColors.MutedDark
-                        )
-                    }
-                }
-            }
+        }
+        if (!subtitle.isNullOrBlank()) {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = PibardosColors.MutedDark
+            )
         }
     }
 }

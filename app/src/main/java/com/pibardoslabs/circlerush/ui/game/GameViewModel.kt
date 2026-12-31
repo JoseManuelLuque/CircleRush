@@ -3,10 +3,13 @@ package com.pibardoslabs.circlerush.ui.game
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.pibardoslabs.circlerush.domain.model.Achievement
 import com.pibardoslabs.circlerush.domain.model.DrawingPoint
 import com.pibardoslabs.circlerush.domain.model.GameHistoryEntry
 import com.pibardoslabs.circlerush.domain.model.GameMode
 import com.pibardoslabs.circlerush.domain.model.SubmitDrawingOutcome
+import com.pibardoslabs.circlerush.domain.model.evaluateAchievements
+import com.pibardoslabs.circlerush.domain.repository.AchievementRepository
 import com.pibardoslabs.circlerush.domain.repository.BestScoreRepository
 import com.pibardoslabs.circlerush.domain.repository.CircleRushRepository
 import com.pibardoslabs.circlerush.domain.repository.GameHistoryRepository
@@ -31,14 +34,17 @@ data class GameUiState(
     val isSyncing: Boolean = false,
     val syncError: String? = null,
     val globalRank: Int? = null,
-    val mode: GameMode = GameMode.NORMAL
+    val mode: GameMode = GameMode.NORMAL,
+    val newAchievements: List<Achievement> = emptyList(),
+    val achievementEventId: Int = 0
 )
 
 class GameViewModel(
     private val bestScoreRepository: BestScoreRepository,
     private val remoteRepository: CircleRushRepository? = null,
     private val analyzer: CircleAnalyzer = CircleAnalyzer(),
-    private val historyRepository: GameHistoryRepository? = null
+    private val historyRepository: GameHistoryRepository? = null,
+    private val achievementRepository: AchievementRepository? = null
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -60,7 +66,8 @@ class GameViewModel(
                 metrics = null,
                 isSyncing = false,
                 syncError = null,
-                globalRank = null
+                globalRank = null,
+                newAchievements = emptyList()
             )
         }
     }
@@ -77,7 +84,8 @@ class GameViewModel(
                 metrics = null,
                 isSyncing = false,
                 syncError = null,
-                globalRank = null
+                globalRank = null,
+                newAchievements = emptyList()
             )
         }
     }
@@ -95,7 +103,8 @@ class GameViewModel(
                     metrics = null,
                     isSyncing = false,
                     syncError = null,
-                    globalRank = null
+                    globalRank = null,
+                    newAchievements = emptyList()
                 )
             }
             return
@@ -116,6 +125,16 @@ class GameViewModel(
             bestScoreRepository.saveBestScore(nextBest)
         }
 
+        val historyEntries = historyRepository?.getAll().orEmpty()
+        val newlyUnlocked = achievementRepository?.unlockNew(
+            evaluateAchievements(
+                bestScore = nextBest,
+                gamesPlayed = historyEntries.size,
+                globalRank = null,
+                history = historyEntries
+            )
+        ).orEmpty()
+
         _uiState.update {
             it.copy(
                 isDrawing = false,
@@ -126,7 +145,13 @@ class GameViewModel(
                 metrics = result.metrics,
                 isSyncing = remoteRepository != null,
                 syncError = null,
-                globalRank = null
+                globalRank = null,
+                newAchievements = newlyUnlocked,
+                achievementEventId = if (newlyUnlocked.isNotEmpty()) {
+                    it.achievementEventId + 1
+                } else {
+                    it.achievementEventId
+                }
             )
         }
 
@@ -140,11 +165,27 @@ class GameViewModel(
                         if (outcome.bestScore > state.bestScore) {
                             bestScoreRepository.saveBestScore(outcome.bestScore)
                         }
+                        val historyEntries = historyRepository?.getAll().orEmpty()
+                        val remoteUnlocked = achievementRepository?.unlockNew(
+                            evaluateAchievements(
+                                bestScore = max(state.bestScore, outcome.bestScore),
+                                gamesPlayed = outcome.gamesPlayed,
+                                globalRank = outcome.globalRank,
+                                history = historyEntries
+                            )
+                        ).orEmpty()
+                        val allNew = state.newAchievements + remoteUnlocked
                         state.copy(
                             isSyncing = false,
                             syncError = null,
                             bestScore = max(state.bestScore, outcome.bestScore),
-                            globalRank = outcome.globalRank
+                            globalRank = outcome.globalRank,
+                            newAchievements = allNew,
+                            achievementEventId = if (remoteUnlocked.isNotEmpty()) {
+                                state.achievementEventId + 1
+                            } else {
+                                state.achievementEventId
+                            }
                         )
                     }
 
@@ -174,7 +215,8 @@ class GameViewModel(
                 metrics = null,
                 isSyncing = false,
                 syncError = null,
-                globalRank = null
+                globalRank = null,
+                newAchievements = emptyList()
             )
         }
     }
@@ -189,14 +231,19 @@ class GameViewModel(
         submitJob?.cancel()
         submitJob = null
         _uiState.update {
-            GameUiState(bestScore = it.bestScore, mode = it.mode)
+            GameUiState(
+                bestScore = it.bestScore,
+                mode = it.mode,
+                achievementEventId = it.achievementEventId
+            )
         }
     }
 
     class Factory(
         private val bestScoreRepository: BestScoreRepository,
         private val remoteRepository: CircleRushRepository? = null,
-        private val historyRepository: GameHistoryRepository? = null
+        private val historyRepository: GameHistoryRepository? = null,
+        private val achievementRepository: AchievementRepository? = null
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -204,7 +251,8 @@ class GameViewModel(
                 return GameViewModel(
                     bestScoreRepository,
                     remoteRepository,
-                    historyRepository = historyRepository
+                    historyRepository = historyRepository,
+                    achievementRepository = achievementRepository
                 ) as T
             }
             throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")

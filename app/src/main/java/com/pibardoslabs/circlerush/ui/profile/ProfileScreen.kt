@@ -61,13 +61,17 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pibardoslabs.circlerush.CircleRushApplication
 import com.pibardoslabs.circlerush.R
+import com.pibardoslabs.circlerush.domain.model.Achievement
 import com.pibardoslabs.circlerush.domain.model.GameHistoryEntry
 import com.pibardoslabs.circlerush.domain.model.GameMode
 import com.pibardoslabs.circlerush.domain.model.PlayerProfile
+import com.pibardoslabs.circlerush.domain.model.evaluateAchievements
 import com.pibardoslabs.circlerush.domain.model.gradeForScore
 import com.pibardoslabs.circlerush.ui.components.AdsConsentManager
 import com.pibardoslabs.circlerush.ui.components.BrandHeader
 import com.pibardoslabs.circlerush.ui.components.BrandTag
+import com.pibardoslabs.circlerush.ui.components.achievementDescriptionRes
+import com.pibardoslabs.circlerush.ui.components.achievementTitleRes
 import com.pibardoslabs.circlerush.ui.components.SoundSettings
 import com.pibardoslabs.circlerush.ui.components.remoteErrorText
 import com.pibardoslabs.circlerush.ui.ranking.brandTextFieldColors
@@ -84,6 +88,7 @@ fun ProfileScreen() {
         ProfileViewModel.Factory(
             app.container.circleRushRepository,
             app.container.gameHistoryRepository,
+            achievementRepository = app.container.achievementRepository,
             clearLocalData = { app.container.clearLocalData() }
         )
     }
@@ -670,63 +675,21 @@ private fun buildAchievements(
     history: List<GameHistoryEntry>,
     friendCount: Int
 ): List<AchievementItem> {
-    val games = maxOf(profile.gamesPlayed, history.size)
-    return listOf(
-        AchievementItem(
-            "first",
-            R.string.achievement_first_title,
-            R.string.achievement_first_desc,
-            games >= 1
-        ),
-        AchievementItem(
-            "99",
-            R.string.achievement_99_title,
-            R.string.achievement_99_desc,
-            profile.bestScore >= 99.0
-        ),
-        AchievementItem(
-            "100",
-            R.string.achievement_100_title,
-            R.string.achievement_100_desc,
-            profile.bestScore >= 100.0
-        ),
-        AchievementItem(
-            "ten",
-            R.string.achievement_ten_title,
-            R.string.achievement_ten_desc,
-            games >= 10
-        ),
-        AchievementItem(
-            "fifty",
-            R.string.achievement_fifty_title,
-            R.string.achievement_fifty_desc,
-            games >= 50
-        ),
-        AchievementItem(
-            "noguide",
-            R.string.achievement_noguide_title,
-            R.string.achievement_noguide_desc,
-            history.any { it.mode == GameMode.NO_GUIDE }
-        ),
-        AchievementItem(
-            "speed",
-            R.string.achievement_speed_title,
-            R.string.achievement_speed_desc,
-            history.any { it.mode == GameMode.SPEED }
-        ),
-        AchievementItem(
-            "social",
-            R.string.achievement_social_title,
-            R.string.achievement_social_desc,
-            friendCount >= 1
-        ),
-        AchievementItem(
-            "top100",
-            R.string.achievement_top100_title,
-            R.string.achievement_top100_desc,
-            profile.globalRank != null && profile.globalRank <= 100
-        )
+    val unlocked = evaluateAchievements(
+        bestScore = profile.bestScore,
+        gamesPlayed = profile.gamesPlayed,
+        globalRank = profile.globalRank,
+        history = history,
+        friendCount = friendCount
     )
+    return Achievement.entries.map { achievement ->
+        AchievementItem(
+            id = achievement.id,
+            titleRes = achievementTitleRes(achievement),
+            descriptionRes = achievementDescriptionRes(achievement),
+            unlocked = achievement in unlocked
+        )
+    }
 }
 
 @Composable

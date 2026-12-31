@@ -4,7 +4,7 @@
     <string name="game_title_circle">Circle</string>
     <string name="game_title_rush">Rush</string>
     <string name="brand_name">Pibardos Labs.</string>
-    <string name="brand_badge">LAB / 01</string>
+    <string name="achievement_unlocked_label">¡Logro desbloqueado!</string>
     <string name="game_hint">Dibuja un círculo limpio y consigue tu puntuación.</string>
     <string name="draw_a_circle_hint">Dibuja un círculo cerrado de un solo trazo.</string>
     <string name="current_score">Última puntuación</string>

@@ -8,6 +8,8 @@ import com.pibardoslabs.circlerush.domain.model.PlayerProfile
 import com.pibardoslabs.circlerush.domain.model.RemoteException
 import com.pibardoslabs.circlerush.domain.model.averageScore
 import com.pibardoslabs.circlerush.domain.model.bestStreak
+import com.pibardoslabs.circlerush.domain.model.evaluateAchievements
+import com.pibardoslabs.circlerush.domain.repository.AchievementRepository
 import com.pibardoslabs.circlerush.domain.repository.CircleRushRepository
 import com.pibardoslabs.circlerush.domain.repository.GameHistoryRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,6 +37,7 @@ data class ProfileUiState(
 class ProfileViewModel(
     private val repository: CircleRushRepository,
     private val historyRepository: GameHistoryRepository,
+    private val achievementRepository: AchievementRepository? = null,
     private val clearLocalData: () -> Unit = {}
 ) : ViewModel() {
 
@@ -48,6 +51,7 @@ class ProfileViewModel(
             runCatching { repository.getProfile() }
                 .onSuccess { profile ->
                     _uiState.update { it.copy(profile = profile, isLoading = false, errorCode = null) }
+                    syncAchievementStore()
                 }
                 .onFailure { error ->
                     _uiState.update {
@@ -61,8 +65,23 @@ class ProfileViewModel(
                     _uiState.update {
                         it.copy(friendCount = entries.count { entry -> !entry.isMe })
                     }
+                    syncAchievementStore()
                 }
         }
+    }
+
+    private fun syncAchievementStore() {
+        val state = _uiState.value
+        val profile = state.profile ?: return
+        achievementRepository?.unlockNew(
+            evaluateAchievements(
+                bestScore = profile.bestScore,
+                gamesPlayed = profile.gamesPlayed,
+                globalRank = profile.globalRank,
+                history = state.history,
+                friendCount = state.friendCount
+            )
+        )
     }
 
     private fun loadLocalHistory() {
@@ -140,12 +159,18 @@ class ProfileViewModel(
     class Factory(
         private val repository: CircleRushRepository,
         private val historyRepository: GameHistoryRepository,
+        private val achievementRepository: AchievementRepository? = null,
         private val clearLocalData: () -> Unit = {}
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             if (modelClass.isAssignableFrom(ProfileViewModel::class.java)) {
-                return ProfileViewModel(repository, historyRepository, clearLocalData) as T
+                return ProfileViewModel(
+                    repository,
+                    historyRepository,
+                    achievementRepository,
+                    clearLocalData
+                ) as T
             }
             throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }

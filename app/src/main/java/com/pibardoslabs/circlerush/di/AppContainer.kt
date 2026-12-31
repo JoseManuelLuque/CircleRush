@@ -1,11 +1,13 @@
 package com.pibardoslabs.circlerush.di
 
 import android.content.Context
+import com.pibardoslabs.circlerush.data.local.AchievementStore
 import com.pibardoslabs.circlerush.data.local.GameHistoryStore
 import com.pibardoslabs.circlerush.data.local.PendingSubmissionStore
 import com.pibardoslabs.circlerush.data.remote.SupabaseApi
 import com.pibardoslabs.circlerush.data.repository.SharedPreferencesBestScoreRepository
 import com.pibardoslabs.circlerush.data.repository.SupabaseCircleRushRepository
+import com.pibardoslabs.circlerush.domain.repository.AchievementRepository
 import com.pibardoslabs.circlerush.domain.repository.BestScoreRepository
 import com.pibardoslabs.circlerush.domain.repository.CircleRushRepository
 import com.pibardoslabs.circlerush.domain.repository.GameHistoryRepository
@@ -18,6 +20,9 @@ class AppContainer(context: Context) {
 
     val gameHistoryRepository: GameHistoryRepository =
         GameHistoryStore(appContext)
+
+    val achievementRepository: AchievementRepository =
+        AchievementStore(appContext)
 
     private val pendingSubmissionStore = PendingSubmissionStore(appContext)
 
@@ -32,6 +37,7 @@ class AppContainer(context: Context) {
             "circlerush_pending",
             "circlerush_scores",
             "circlerush_settings",
+            "circlerush_achievements",
             "circlerush_session"
         )
         for (name in preferenceFiles) {
