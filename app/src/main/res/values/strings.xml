@@ -103,7 +103,7 @@
 
     <string name="profile_history_title">Stats &amp; history</string>
     <string name="profile_stat_average">Average</string>
-    <string name="profile_stat_streak">Best 90%+ streak</string>
+    <string name="profile_stat_streak">90%+ streak</string>
     <string name="profile_stat_friends">Friends</string>
     <string name="profile_history_empty">Play a circle to start your history.</string>
     <string name="profile_achievements_title">Achievements</string>

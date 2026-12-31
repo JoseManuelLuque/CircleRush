@@ -103,7 +103,7 @@
 
     <string name="profile_history_title">Estadísticas e historial</string>
     <string name="profile_stat_average">Media</string>
-    <string name="profile_stat_streak">Mejor racha 90%+</string>
+    <string name="profile_stat_streak">Racha 90%+</string>
     <string name="profile_stat_friends">Amigos</string>
     <string name="profile_history_empty">Dibuja un círculo para empezar tu historial.</string>
     <string name="profile_achievements_title">Logros</string>

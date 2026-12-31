@@ -799,11 +799,12 @@ private fun HistoryChart(
             .height(68.dp)
     ) {
         if (entries.isEmpty()) return@Canvas
-        val gap = 4.dp.toPx()
-        val barWidth = ((size.width - gap * (entries.size - 1).coerceAtLeast(0)) / entries.size)
+        val gap = 6.dp.toPx()
+        val fullWidthBar = ((size.width - gap * (entries.size - 1).coerceAtLeast(0)) / entries.size)
             .coerceAtLeast(1f)
+        val barWidth = minOf(fullWidthBar, 44.dp.toPx())
         entries.forEachIndexed { index, entry ->
-            val height = (entry.score.coerceIn(0.0, 100.0) / 100.0).toFloat() * size.height
+            val height = (entry.score.coerceIn(0.0, 100.0) / 100.0).toFloat() * (size.height - 2.dp.toPx())
             val color = when {
                 entry.score >= 99.0 -> PibardosColors.Amber
                 entry.score >= 90.0 -> PibardosColors.OrangeBright
